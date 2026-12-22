@@ -67,3 +67,12 @@ export function monthTitle(iso: string): string {
 export function weekdayAndNumber(iso: string): string {
   return `${weekdaysShort[weekdayOf(iso)]}, ${dayOfMonth(iso)}`
 }
+
+/** "Hoje" / "Ontem" / "Domingo, 20" (with the month when it is not the current one) */
+export function dayGroupLabel(iso: string, today: string): string {
+  const back = daysBetween(iso, today)
+  if (back === 0) return 'Hoje'
+  if (back === 1) return 'Ontem'
+  const sameMonth = iso.slice(0, 7) === today.slice(0, 7)
+  return `${weekdaysLong[weekdayOf(iso)]}, ${dayOfMonth(iso)}${sameMonth ? '' : ' ' + monthsShort[monthIndexOf(iso)]}`
+}

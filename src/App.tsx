@@ -6,12 +6,14 @@ import { todayISO } from './calc/dates'
 import type { Entry } from './calc/budget'
 import { readSetup, saveSetup, type Setup } from './data/settings'
 import { transactionsOfMonth } from './data/transactions'
+import Movements from './screens/Movements'
 import Register from './screens/Register'
 import Start from './screens/Start'
 import Today from './screens/Today'
 
 const tabs = [
   { id: 'today', label: 'Hoje' },
+  { id: 'movements', label: 'Movimentos' },
   { id: 'fixed-bills', label: 'Contas fixas' },
   { id: 'budgets', label: 'Orçamentos' },
   { id: 'goals', label: 'Objetivos' },
@@ -78,6 +80,8 @@ export default function App() {
       <main>
         {tab === 'today' ? (
           <Today today={today} base={base} entries={entries} startDate={setup.startDate} />
+        ) : tab === 'movements' ? (
+          <Movements today={today} base={base} entries={entries} startDate={setup.startDate} />
         ) : (
           <h1>{tabs.find((t) => t.id === tab)!.label}</h1>
         )}

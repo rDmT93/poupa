@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Estado do projeto
 
-Poupa é uma PWA de orçamento pessoal que responde a "Quanto posso gastar hoje?" (esse valor chama-se **folga**). Estado a 22 dez 2026: **passos 1 a 3 feitos: Começar, botão + (registar despesa e entrada) e ecrã Hoje (folga, calendário das aves); Contas fixas, Orçamentos e Objetivos ainda estão vazios**. O Ricardo autorizou a construção em 22 dez 2026. Cada ecrã novo deve seguir os mocks.
+Poupa é uma PWA de orçamento pessoal que responde a "Quanto posso gastar hoje?" (esse valor chama-se **folga**). Estado a 22 dez 2026: **passos 1 a 4 feitos: Começar, botão + (registar), Hoje (folga, calendário das aves) e Movimentos (lista, editar, apagar com Anular); Contas fixas, Orçamentos e Objetivos ainda estão vazios**. O Ricardo autorizou a construção em 22 dez 2026. Cada ecrã novo deve seguir os mocks.
 
 Língua da app e da conversa: português de Portugal.
 
@@ -28,6 +28,7 @@ Vite + React + TypeScript; PWA com vite-plugin-pwa (config e manifest em `vite.c
 - Regras de cálculo ficam em TypeScript puro em `src/calc/` (`allowance`, `money`, `dates`), com testes que usam os exemplos numéricos abaixo. Valores monetários em **cêntimos inteiros**.
 - Registar (`screens/Register`): o teclado, o impacto na folga e a ave são calculados em `calc/budget.ts` (`previewRegistration`, `birdFor`) e `calc/keypad.ts`. Texto em português em `src/text/pt.ts`; categorias em `data/categories.ts` (ids em inglês). Regra assumida: um movimento da categoria `salary` substitui o rendimento previsto do mês, as outras entradas somam. O mês só tem rendimento (contas fixas e objetivos entram a 0 até existirem).
 - Hoje (`screens/Today`): `todaySummary` e `calendarDays` em `calc/budget.ts`. O App lê os movimentos do mês com `useLiveQuery` (dexie-react-hooks), por isso os ecrãs atualizam sozinhos quando se guarda algo. Dias anteriores a `startDate` aparecem sem ave ("antes de começares"). O link "O que significa cada ave" e "Contas a chegar" do mock ficam para quando existirem o ecrã As aves e as contas fixas.
+- Movimentos (`screens/Movements`, `screens/EditTransaction`): lista por dia (`calc/groups.ts`) com separadores Dia a dia / Entradas (falta o separador Contas, que depende das contas fixas). Editar abre uma folha com descrição (`note`), valor, categoria e dia; apagar mostra "Anular" durante 6 s (`restoreTransaction` repõe o mesmo id).
 - `src/App.tsx`: se ainda não há `Setup` mostra `screens/Start`; senão a casca com barra de separadores em baixo (telemóvel) e menu lateral (≥900 px). Um ficheiro por ecrã em `src/screens/`.
 - `src/birds/`: SVGs das aves (`hoopoe`=poupa, `sparrow`=pardal, `kingfisher`=guarda-rios, `magpie`=pega-rabuda, `stork`=cegonha, `hen`=galinha, `owl`=mocho, `bee-eater`=abelharuco, `jay`=gaio, `eagle`=águia), `logo.svg` e `icon-dark.svg`; `public/icon.svg`: ícone da PWA; os PNG (`icon-192`, `icon-512`, `icon-maskable-512`, `apple-touch-icon`) são gerados a partir dele e estão no manifest.
 

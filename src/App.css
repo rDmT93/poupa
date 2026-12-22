@@ -1,7 +1,7 @@
 .shell { display: flex; flex-direction: column; height: 100%; }
 .shell main { flex: 1; overflow-y: auto; padding: 24px 20px 104px; }
 .shell nav { display: flex; background: var(--card); border-top: 1px solid var(--button-secondary); padding-bottom: env(safe-area-inset-bottom); }
-.shell nav button { flex: 1; padding: 14px 4px; border: 0; background: none; font: inherit; color: var(--text-secondary); cursor: pointer; }
+.shell nav button { flex: 1; padding: 14px 2px; border: 0; background: none; font: inherit; font-size: 13px; color: var(--text-secondary); cursor: pointer; }
 .shell nav button[aria-current='page'] { color: var(--cinnamon); font-weight: 700; box-shadow: inset 0 3px 0 var(--cinnamon); }
 
 @media (min-width: 900px) {
