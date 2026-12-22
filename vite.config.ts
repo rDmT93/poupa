@@ -4,6 +4,7 @@ import { defineConfig } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
 
 export default defineConfig({
+  base: '/poupa/',
   plugins: [
     react(),
     VitePWA({
@@ -14,7 +15,6 @@ export default defineConfig({
         short_name: 'Poupa',
         description: 'Quanto posso gastar hoje?',
         lang: 'pt-PT',
-        start_url: '/',
         display: 'standalone',
         background_color: '#FFF8F2',
         theme_color: '#241A17',
