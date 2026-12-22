@@ -18,3 +18,12 @@ export async function saveSetup(setup: Setup): Promise<void> {
     { key: 'startDate', value: setup.startDate },
   ])
 }
+
+/** Whether the hoopoe call plays when the app opens. On unless the user turned it off. */
+export async function readStartupSound(): Promise<boolean> {
+  return (await db.settings.get('startupSound'))?.value !== false
+}
+
+export async function saveStartupSound(on: boolean): Promise<void> {
+  await db.settings.put({ key: 'startupSound', value: on })
+}

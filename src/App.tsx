@@ -12,6 +12,7 @@ import { closeMonth } from './data/closings'
 import { db } from './data/db'
 import { readSetup, saveSetup, type Setup } from './data/settings'
 import { transactionsOfMonth } from './data/transactions'
+import Birds from './screens/Birds'
 import Budgets from './screens/Budgets'
 import FixedBills from './screens/FixedBills'
 import Goals from './screens/Goals'
@@ -52,6 +53,7 @@ export default function App() {
   const [setup, setSetup] = useState<Setup | null | undefined>(undefined)
   const [registering, setRegistering] = useState(false)
   const [settingsOpen, setSettingsOpen] = useState(false)
+  const [birdsOpen, setBirdsOpen] = useState(false)
   const [toast, setToast] = useState<string | null>(null)
   const today = useToday()
   // this month's transactions; the query re-runs by itself whenever the data changes
@@ -133,6 +135,7 @@ export default function App() {
           <Today today={today} base={base} entries={entries} startDate={setup.startDate} onOpenSettings={() => setSettingsOpen(true)}
             upcoming={upcoming}
             onOpenBills={() => setTab('fixed-bills')}
+            onOpenBirds={() => setBirdsOpen(true)}
           />
         ) : tab === 'movements' ? (
           <Movements today={today} base={base} entries={entries} startDate={setup.startDate} bills={bills} payments={payments} expenseCats={expenseCats} />
@@ -164,6 +167,7 @@ export default function App() {
           }}
         />
       )}
+      {birdsOpen && <Birds onClose={() => setBirdsOpen(false)} />}
       {settingsOpen && (
         <Settings
           today={today}

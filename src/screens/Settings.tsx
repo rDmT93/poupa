@@ -3,6 +3,7 @@ import { backupFileName, parseBackup, type Backup } from '../calc/backup'
 import { formatEuros, parseEuros } from '../calc/money'
 import { createBackup, markBackupDone, readLastBackup, resetAllData, restoreBackup } from '../data/backup'
 import { db } from '../data/db'
+import { readStartupSound, saveStartupSound } from '../data/settings'
 import { backupErrors, fullDay } from '../text/pt'
 import './Settings.css'
 
@@ -43,12 +44,14 @@ export default function Settings({ today, income, onSaveIncome, onRestored, onRe
   const [problem, setProblem] = useState<string | null>(null)
   const [current, setCurrent] = useState({ transactions: 0, bills: 0, goals: 0, budgets: 0 })
   const [confirmReset, setConfirmReset] = useState(false)
+  const [sound, setSound] = useState(true)
   const fileInput = useRef<HTMLInputElement>(null)
 
   const newIncome = parseEuros(incomeText)
 
   useEffect(() => {
     readLastBackup().then(setLastBackup)
+    readStartupSound().then(setSound)
     Promise.all([db.transactions.count(), db.bills.count(), db.goals.count(), db.budgets.count()]).then(([transactions, bills, goals, budgets]) => setCurrent({ transactions, bills, goals, budgets }))
   }, [])
 
@@ -115,6 +118,30 @@ export default function Settings({ today, income, onSaveIncome, onRestored, onRe
         >
           Guardar rendimento
         </button>
+      </section>
+
+      <section>
+        <h2>Som</h2>
+        <button
+          type="button"
+          role="switch"
+          aria-checked={sound}
+          className="settings-switch"
+          onClick={async () => {
+            await saveStartupSound(!sound)
+            setSound(!sound)
+          }}
+        >
+          <span>Canto da poupa ao abrir</span>
+          <span className="settings-switch-state">{sound ? 'Ligado' : 'Desligado'}</span>
+        </button>
+        <p className="settings-credit">
+          Canto da poupa: gravação{' '}
+          <a href="https://xeno-canto.org/659749" target="_blank" rel="noopener noreferrer">XC659749</a> de Olivier Swift
+          (xeno-canto), licença{' '}
+          <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-NC-SA 4.0</a>.
+          Foi cortada, limpa de ruído e ajustada para esta app.
+        </p>
       </section>
 
       <section>

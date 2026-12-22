@@ -16,12 +16,13 @@ interface Props {
   onOpenSettings: () => void
   upcoming: DueItem[] // unpaid bills due soonest
   onOpenBills: () => void
+  onOpenBirds: () => void
 }
 
 const weekdayLetters = ['S', 'T', 'Q', 'Q', 'S', 'S', 'D'] // Monday first
 const legend = ['hoopoe', 'sparrow', 'kingfisher', 'magpie'] as const
 
-export default function Today({ today, base, entries, startDate, onOpenSettings, upcoming, onOpenBills }: Props) {
+export default function Today({ today, base, entries, startDate, onOpenSettings, upcoming, onOpenBills, onOpenBirds }: Props) {
   const [picked, setPicked] = useState(today)
   const summary = todaySummary(base, entries, today)
   const days = useMemo(() => daysOfMonth(today), [today])
@@ -114,6 +115,7 @@ export default function Today({ today, base, entries, startDate, onOpenSettings,
             </span>
           ))}
         </div>
+        <button type="button" className="today-birds-link" onClick={onOpenBirds}>O que significa cada ave</button>
       </section>
 
       {upcoming.length > 0 && (

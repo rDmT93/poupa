@@ -16,3 +16,8 @@
 .settings-danger { background: #7D2A12; color: #fff; }
 .settings-problem { background: var(--above-allowance); border-radius: 12px; padding: 12px 14px; }
 .settings-confirm { background: var(--sky); border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+.settings button.settings-switch { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 52px; padding: 0 16px; border: 0; border-radius: 14px; background: var(--card); color: var(--wing); font: 500 16px var(--font-body); text-align: left; cursor: pointer; }
+.settings-switch-state { font-weight: 600; padding: 6px 12px; border-radius: 999px; background: var(--button-secondary); }
+.settings-switch[aria-checked='true'] .settings-switch-state { background: var(--sky); }
+.settings-credit { color: var(--text-secondary); font-size: 13px; }
+.settings-credit a { color: var(--cinnamon); }
