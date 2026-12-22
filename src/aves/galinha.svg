@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="256" height="256"><path d="M30 50V59M37 50V59M26 59H32M33 59H39" stroke="#E08A1E" stroke-width="2.200" stroke-linecap="round" fill="none"/>
+<path d="M43 30C45 18 52 12 60 13C63 24 58 38 50 44Z" fill="#8A3A1A"/><path d="M47 30C49 22 53 18 57 17" stroke="#C9683A" stroke-width="2.500" stroke-linecap="round" fill="none"/>
+<path d="M18 13C19 8 22 9 22.500 11C24 6 28 7 27.500 11C31 9 32 13 30 16L19 17Z" fill="#DB3B2B"/>
+<path d="M17 18C17 12 23 10 28 13C33 17 32 24 37 29C43 33 50 33 54 30C57 42 48 53 35 53C21 53 13 43 16 32C17.500 27 17 23 17 18Z" fill="#C9683A"/>
+<path d="M29 35C36 34 45 36 50 38C47 46 35 48 30 42Z" fill="#8A3A1A"/>
+<path d="M17 17L10 20.500L17 23Z" fill="#F0A92E"/><path d="M16.500 23C14 25 14 29 16.500 30C19 29 19.500 25 18.500 23Z" fill="#DB3B2B"/>
+<circle cx="22.500" cy="18" r="2" fill="#241A17"/>
+<path d="M7 45C10.500 45 14 51 14 55.500C14 59 11 61 7.500 61C4 61 1 59 1 55.500C1 51 4 45 7 45Z" fill="#F5B82E"/><path d="M4.500 53C5 51 6 49.500 7 49" stroke="#fff" stroke-width="1.600" stroke-linecap="round" fill="none"/></svg>

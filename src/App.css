@@ -1,0 +1,12 @@
+.casca { display: flex; flex-direction: column; height: 100%; }
+.casca main { flex: 1; overflow-y: auto; padding: 24px 20px; }
+.casca nav { display: flex; background: var(--barra); border-top: 1px solid var(--botao-secundario); padding-bottom: env(safe-area-inset-bottom); }
+.casca nav button { flex: 1; padding: 14px 4px; border: 0; background: none; font: inherit; color: var(--texto-secundario); cursor: pointer; }
+.casca nav button[aria-current='page'] { color: var(--canela); font-weight: 700; box-shadow: inset 0 3px 0 var(--canela); }
+
+@media (min-width: 900px) {
+  .casca { flex-direction: row-reverse; }
+  .casca nav { flex-direction: column; width: 220px; border-top: 0; border-right: 1px solid var(--botao-secundario); padding: 24px 12px; gap: 4px; }
+  .casca nav button { flex: none; text-align: left; padding: 12px 16px; border-radius: 12px; }
+  .casca nav button[aria-current='page'] { background: var(--ceu); box-shadow: none; }
+}

@@ -1,0 +1,33 @@
+:root {
+  --crista: #F0975A;
+  --asa: #241A17;
+  --barra: #FFFFFF;
+  --penugem: #FFF8F2;
+  --ceu: #D9E8EC;
+  --canela: #9A4316;
+  --apoio-bem: #3B7C8C;
+  --apoio-sobrou: #35717F;
+  --texto-secundario: #6B5A52;
+  --botao-secundario: #F3E4D9;
+  --acima-folga: #F7B27F;
+
+  --fonte-titulos: 'Bricolage Grotesque Variable', sans-serif;
+  --fonte-texto: 'Instrument Sans Variable', sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+html, body, #root { height: 100%; }
+
+body {
+  margin: 0;
+  background: var(--penugem);
+  color: var(--asa);
+  font-family: var(--fonte-texto);
+}
+
+h1, h2, h3 {
+  font-family: var(--fonte-titulos);
+  font-weight: 700;
+  margin: 0;
+}
