@@ -9,6 +9,7 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
+      workbox: { globPatterns: ['**/*.{js,css,html,svg,woff2,mp3}'] },
       includeAssets: ['icon.svg'],
       manifest: {
         name: 'Poupa',

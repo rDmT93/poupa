@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import './App.css'
+import { playStartupSound } from './audio/startup-sound'
 import { readSetup, saveSetup, type Setup } from './data/settings'
 import Start from './screens/Start'
 
@@ -15,6 +16,10 @@ export default function App() {
   const [tab, setTab] = useState<TabId>('today')
   // undefined = loading; null = the user has not started yet
   const [setup, setSetup] = useState<Setup | null | undefined>(undefined)
+
+  useEffect(() => {
+    playStartupSound()
+  }, [])
 
   useEffect(() => {
     readSetup().then(setSetup)
