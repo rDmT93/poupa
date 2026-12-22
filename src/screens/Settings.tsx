@@ -3,7 +3,7 @@ import { backupFileName, parseBackup, type Backup } from '../calc/backup'
 import { formatEuros, parseEuros } from '../calc/money'
 import { createBackup, markBackupDone, readLastBackup, resetAllData, restoreBackup } from '../data/backup'
 import { db } from '../data/db'
-import { readStartupSound, saveStartupSound } from '../data/settings'
+import { readBillSound, readStartupSound, saveBillSound, saveStartupSound } from '../data/settings'
 import { getSimulation, setSimulationEnabled, subscribeSimulation } from '../data/simulation'
 import { backupErrors, fullDay } from '../text/pt'
 import './Settings.css'
@@ -46,6 +46,7 @@ export default function Settings({ today, income, onSaveIncome, onRestored, onRe
   const [current, setCurrent] = useState({ transactions: 0, bills: 0, goals: 0, budgets: 0 })
   const [confirmReset, setConfirmReset] = useState(false)
   const [sound, setSound] = useState(true)
+  const [billSound, setBillSound] = useState(true)
   const simulation = useSyncExternalStore(subscribeSimulation, getSimulation)
   const fileInput = useRef<HTMLInputElement>(null)
 
@@ -54,6 +55,7 @@ export default function Settings({ today, income, onSaveIncome, onRestored, onRe
   useEffect(() => {
     readLastBackup().then(setLastBackup)
     readStartupSound().then(setSound)
+    readBillSound().then(setBillSound)
     Promise.all([db.transactions.count(), db.bills.count(), db.goals.count(), db.budgets.count()]).then(([transactions, bills, goals, budgets]) => setCurrent({ transactions, bills, goals, budgets }))
   }, [])
 
@@ -137,10 +139,30 @@ export default function Settings({ today, income, onSaveIncome, onRestored, onRe
           <span>Canto da poupa ao abrir</span>
           <span className="settings-switch-state">{sound ? 'Ligado' : 'Desligado'}</span>
         </button>
+        <button
+          type="button"
+          role="switch"
+          aria-checked={billSound}
+          className="settings-switch"
+          onClick={async () => {
+            await saveBillSound(!billSound)
+            setBillSound(!billSound)
+          }}
+        >
+          <span>Bater de bico da cegonha ao criar uma conta fixa</span>
+          <span className="settings-switch-state">{billSound ? 'Ligado' : 'Desligado'}</span>
+        </button>
         <p className="settings-credit">
           Canto da poupa: gravação{' '}
           <a href="https://xeno-canto.org/659749" target="_blank" rel="noopener noreferrer">XC659749</a> de Olivier Swift
           (xeno-canto), licença{' '}
+          <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-NC-SA 4.0</a>.
+          Foi cortada, limpa de ruído e ajustada para esta app.
+        </p>
+        <p className="settings-credit">
+          Bater de bico da cegonha-branca: gravação{' '}
+          <a href="https://xeno-canto.org/1103877" target="_blank" rel="noopener noreferrer">XC1103877</a> de Petter Westberg
+          (xeno-canto), Fulltofta (Suécia), 2026, licença{' '}
           <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-NC-SA 4.0</a>.
           Foi cortada, limpa de ruído e ajustada para esta app.
         </p>

@@ -3,6 +3,7 @@ import { previewRegistration, type BirdId, type Entry, type MonthBase, type Prev
 import { pressKey, rawToCents } from '../calc/keypad'
 import { formatEuros } from '../calc/money'
 import { incomeCategories, type Category } from '../data/categories'
+import { playBillSound } from '../audio/bill-sound'
 import { addBill } from '../data/bills'
 import { addTransaction } from '../data/transactions'
 import BillForm from './BillForm'
@@ -107,6 +108,7 @@ export default function Register({ today, base, entries, expenseCats, onClose, o
           today={today}
           onSave={async (bill) => {
             await addBill(bill)
+            void playBillSound()
             onSaved('bill')
           }}
         />

@@ -3,6 +3,7 @@ import { dueItems, fixedBillsTotal, type Bill, type DueItem, type Payment } from
 import { dayOfMonth, monthIndexOf, monthOf } from '../calc/dates'
 import { formatEurosShort } from '../calc/money'
 import stork from '../birds/stork.svg'
+import { playBillSound } from '../audio/bill-sound'
 import { addBill, deleteBill, payBill, undoPayment, updateBill } from '../data/bills'
 import { monthsLong, weekdayShort } from '../text/pt'
 import BillForm from './BillForm'
@@ -152,7 +153,10 @@ export default function FixedBills({ today, bills, payments, notify }: Props) {
             initial={form.bill}
             onSave={async (bill) => {
               if (form.bill) await updateBill(form.bill.id!, bill)
-              else await addBill(bill)
+              else {
+                await addBill(bill)
+                void playBillSound()
+              }
               setForm(null)
               notify('Conta fixa guardada')
             }}

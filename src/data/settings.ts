@@ -27,3 +27,12 @@ export async function readStartupSound(): Promise<boolean> {
 export async function saveStartupSound(on: boolean): Promise<void> {
   await db.settings.put({ key: 'startupSound', value: on })
 }
+
+/** Whether the stork sound plays when a fixed bill is created. On unless the user turned it off. */
+export async function readBillSound(): Promise<boolean> {
+  return (await db.settings.get('billSound'))?.value !== false
+}
+
+export async function saveBillSound(on: boolean): Promise<void> {
+  await db.settings.put({ key: 'billSound', value: on })
+}
