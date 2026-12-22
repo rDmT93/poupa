@@ -1,0 +1,30 @@
+.register { position: fixed; inset: 0; z-index: 20; background: var(--plumage); display: flex; flex-direction: column; gap: 14px; padding: 14px 20px 18px; max-width: 480px; margin: 0 auto; overflow-y: auto; }
+@media (min-width: 900px) { .register { inset: 24px 0; border-radius: 24px; box-shadow: 0 0 0 100vmax rgba(36, 26, 23, 0.45); } }
+.register-top { display: grid; grid-template-columns: 44px 1fr; align-items: center; gap: 4px; }
+.register-close { width: 44px; height: 44px; border: 0; background: none; color: var(--wing); display: flex; align-items: center; cursor: pointer; }
+.register-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; padding: 4px; border-radius: 14px; background: var(--button-secondary); }
+.register-tabs button { height: 44px; border: 0; border-radius: 10px; font: 600 15px var(--font-body); background: transparent; color: var(--wing); cursor: pointer; }
+.register-tabs button[aria-pressed='true'] { background: var(--card); }
+.register-amount { text-align: center; font-family: var(--font-heading); font-weight: 700; font-size: 64px; line-height: 1; letter-spacing: -0.03em; padding: 6px 0 2px; }
+.register-impact { min-height: 96px; border-radius: 14px; padding: 12px 14px; background: var(--sky); display: flex; align-items: center; gap: 14px; font-size: 14px; }
+.register-impact-over { background: var(--above-allowance); }
+.register-flock { position: relative; width: 72px; height: 72px; flex-shrink: 0; }
+.register-flock img { position: absolute; inset: 0; width: 72px; height: 72px; opacity: 0; transform: translateY(8px) scale(0.7); transition: opacity 0.18s, transform 0.28s; }
+.register-flock img.is-on { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) { .register-flock img { transition: none; } }
+.register-impact-text { display: flex; flex-direction: column; gap: 2px; }
+.register-bird-line { font-size: 13px; font-weight: 600; color: #6B3A1C; }
+.register-impact-over .register-bird-line { color: var(--wing); }
+.register-headline { font-weight: 600; font-size: 16px; }
+.register-section { display: flex; flex-direction: column; gap: 10px; }
+.register-section h2 { font: 500 14px var(--font-body); color: var(--text-secondary); }
+.register-cats { display: flex; flex-wrap: wrap; gap: 8px; }
+.register-cats button { min-height: 44px; padding: 0 14px; border: 0; border-radius: 12px; font: 500 15px var(--font-body); background: var(--card); color: var(--wing); cursor: pointer; }
+.register-cats button[aria-pressed='true'] { background: var(--wing); color: #fff; }
+.register-row { display: grid; grid-template-columns: 186px 1fr; gap: 8px; }
+.register-row select, .register-row input { height: 44px; width: 100%; border: 1px solid #96827A; border-radius: 12px; padding: 0 14px; background: var(--card); color: var(--wing); font: 500 15px var(--font-body); }
+.register-spacer { flex-grow: 1; }
+.register-keys { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.register-keys button { height: 48px; border: 0; border-radius: 12px; background: var(--card); color: var(--wing); font: 500 24px var(--font-body); cursor: pointer; }
+.register-save { height: 56px; flex-shrink: 0; border: 0; border-radius: 14px; background: var(--wing); color: #fff; font: 600 17px var(--font-body); cursor: pointer; }
+.register-save:disabled { background: #E9D9CD; color: var(--text-secondary); cursor: default; }

@@ -1,0 +1,69 @@
+/** Portuguese (Portugal) text and date wording shown to the user. */
+import type { BirdId } from '../calc/budget'
+import { addDays, daysBetween, dayOfMonth, monthIndexOf, weekdayOf, yearOf } from '../calc/dates'
+
+const weekdaysShort = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb']
+const monthsShort = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez']
+export const monthsLong = [
+  'janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho',
+  'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro',
+]
+
+/** "17 dez" */
+export function shortDay(iso: string): string {
+  return `${dayOfMonth(iso)} ${monthsShort[monthIndexOf(iso)]}`
+}
+
+/** "qua, 17 dez" */
+export function weekdayAndDay(iso: string): string {
+  return `${weekdaysShort[weekdayOf(iso)]}, ${shortDay(iso)}`
+}
+
+/** "Hoje, 22 dez 2026" / "Ontem, 21 dez 2026" / "sáb, 20 dez 2026" */
+export function dayOption(iso: string, today: string): string {
+  const back = daysBetween(iso, today)
+  const lead = back === 0 ? 'Hoje' : back === 1 ? 'Ontem' : weekdaysShort[weekdayOf(iso)]
+  return `${lead}, ${shortDay(iso)} ${yearOf(iso)}`
+}
+
+/** The last `count` days, today first. */
+export function recentDays(today: string, count: number): { iso: string; label: string }[] {
+  return Array.from({ length: count }, (_, n) => {
+    const iso = addDays(today, -n)
+    return { iso, label: dayOption(iso, today) }
+  })
+}
+
+export const birdNames: Record<BirdId, string> = {
+  hoopoe: 'Poupa',
+  sparrow: 'Pardal',
+  kingfisher: 'Guarda-rios',
+  magpie: 'Pega-rabuda',
+  hen: 'Galinha',
+}
+
+export const birdMeanings: Record<BirdId, string> = {
+  hoopoe: 'ainda sem gasto',
+  sparrow: 'gasto pequeno',
+  kingfisher: 'dentro da folga',
+  magpie: 'acima da folga',
+  hen: 'dinheiro a entrar',
+}
+
+const weekdaysLong = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado']
+
+/** "Terça, 22 de dezembro" */
+export function longDate(iso: string): string {
+  return `${weekdaysLong[weekdayOf(iso)]}, ${dayOfMonth(iso)} de ${monthsLong[monthIndexOf(iso)]}`
+}
+
+/** "Dezembro" */
+export function monthTitle(iso: string): string {
+  const name = monthsLong[monthIndexOf(iso)]
+  return name[0].toUpperCase() + name.slice(1)
+}
+
+/** "ter, 22" */
+export function weekdayAndNumber(iso: string): string {
+  return `${weekdaysShort[weekdayOf(iso)]}, ${dayOfMonth(iso)}`
+}

@@ -16,3 +16,55 @@ export function daysLeftInMonth(iso: string): number {
   const daysInMonth = new Date(year, month, 0).getDate()
   return daysInMonth - day + 1
 }
+
+/** "YYYY-MM" of a date. */
+export function monthOf(iso: string): string {
+  return iso.slice(0, 7)
+}
+
+function parts(iso: string): [number, number, number] {
+  const [y, m, d] = iso.split('-').map(Number)
+  return [y, m, d]
+}
+
+/** Whole days from `from` to `to` (positive when `to` is later). */
+export function daysBetween(from: string, to: string): number {
+  const [fy, fm, fd] = parts(from)
+  const [ty, tm, td] = parts(to)
+  return Math.round((Date.UTC(ty, tm - 1, td) - Date.UTC(fy, fm - 1, fd)) / 86_400_000)
+}
+
+export function addDays(iso: string, n: number): string {
+  const [y, m, d] = parts(iso)
+  return toISO(new Date(y, m - 1, d + n, 12))
+}
+
+/** 0 = Sunday … 6 = Saturday */
+export function weekdayOf(iso: string): number {
+  const [y, m, d] = parts(iso)
+  return new Date(y, m - 1, d, 12).getDay()
+}
+
+/** 0 = January … 11 = December */
+export function monthIndexOf(iso: string): number {
+  return parts(iso)[1] - 1
+}
+
+export function dayOfMonth(iso: string): number {
+  return parts(iso)[2]
+}
+
+export function yearOf(iso: string): number {
+  return parts(iso)[0]
+}
+
+export function daysInMonth(iso: string): number {
+  const [y, m] = parts(iso)
+  return new Date(y, m, 0).getDate()
+}
+
+/** Every day of the month of `iso`, as ISO strings. */
+export function daysOfMonth(iso: string): string[] {
+  const prefix = iso.slice(0, 8)
+  return Array.from({ length: daysInMonth(iso) }, (_, i) => prefix + String(i + 1).padStart(2, '0'))
+}

@@ -1,8 +1,14 @@
+import { useLiveQuery } from 'dexie-react-hooks'
 import { useEffect, useState } from 'react'
 import './App.css'
 import { playStartupSound } from './audio/startup-sound'
+import { todayISO } from './calc/dates'
+import type { Entry } from './calc/budget'
 import { readSetup, saveSetup, type Setup } from './data/settings'
+import { transactionsOfMonth } from './data/transactions'
+import Register from './screens/Register'
 import Start from './screens/Start'
+import Today from './screens/Today'
 
 const tabs = [
   { id: 'today', label: 'Hoje' },
@@ -12,10 +18,30 @@ const tabs = [
 ] as const
 type TabId = (typeof tabs)[number]['id']
 
+/** Today's date, refreshed when the app comes back to the foreground (e.g. after midnight). */
+function useToday(): string {
+  const [today, setToday] = useState(todayISO)
+  useEffect(() => {
+    const refresh = () => setToday(todayISO())
+    document.addEventListener('visibilitychange', refresh)
+    const timer = setInterval(refresh, 60_000)
+    return () => {
+      document.removeEventListener('visibilitychange', refresh)
+      clearInterval(timer)
+    }
+  }, [])
+  return today
+}
+
 export default function App() {
   const [tab, setTab] = useState<TabId>('today')
   // undefined = loading; null = the user has not started yet
   const [setup, setSetup] = useState<Setup | null | undefined>(undefined)
+  const [registering, setRegistering] = useState(false)
+  const [toast, setToast] = useState<string | null>(null)
+  const today = useToday()
+  // this month's transactions; the query re-runs by itself whenever the data changes
+  const entries: Entry[] = useLiveQuery(() => transactionsOfMonth(today), [today]) ?? []
 
   useEffect(() => {
     playStartupSound()
@@ -24,6 +50,12 @@ export default function App() {
   useEffect(() => {
     readSetup().then(setSetup)
   }, [])
+
+  useEffect(() => {
+    if (!toast) return
+    const timer = setTimeout(() => setToast(null), 2500)
+    return () => clearTimeout(timer)
+  }, [toast])
 
   if (setup === undefined) return null
 
@@ -39,11 +71,35 @@ export default function App() {
     )
   }
 
+  const base = { income: setup.income, fixedBills: 0, goals: 0 }
+
   return (
     <div className="shell">
       <main>
-        <h1>{tabs.find((t) => t.id === tab)!.label}</h1>
+        {tab === 'today' ? (
+          <Today today={today} base={base} entries={entries} startDate={setup.startDate} />
+        ) : (
+          <h1>{tabs.find((t) => t.id === tab)!.label}</h1>
+        )}
       </main>
+      <button type="button" className="add-button" aria-label="Registar" onClick={() => setRegistering(true)}>
+        <svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round">
+          <path d="M12 5v14M5 12h14" />
+        </svg>
+      </button>
+      {registering && (
+        <Register
+          today={today}
+          base={base}
+          entries={entries}
+          onClose={() => setRegistering(false)}
+          onSaved={(type) => {
+            setRegistering(false)
+            setToast(type === 'expense' ? 'Despesa guardada' : 'Entrada guardada')
+          }}
+        />
+      )}
+      {toast && <div className="toast" role="status">{toast}</div>}
       <nav aria-label="Principal">
         {tabs.map((t) => (
           <button key={t.id} aria-current={t.id === tab ? 'page' : undefined} onClick={() => setTab(t.id)}>
