@@ -1,0 +1,7 @@
+.paid-field { display: flex; align-items: center; background: var(--card); border: 1px solid #96827A; border-radius: 12px; padding: 0 16px; }
+.edit-sheet .paid-field input { flex: 1; min-width: 0; height: 48px; border: 0; padding: 0; background: transparent; font-weight: 600; }
+.paid-history { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.paid-history > div { background: var(--button-secondary); border-radius: 12px; padding: 8px 10px; display: flex; flex-direction: column; gap: 2px; }
+.paid-history small { color: var(--text-secondary); }
+.paid-effect { background: var(--sky); border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 4px; }
+.paid-effect span:first-child { font-weight: 600; }

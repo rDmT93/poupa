@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { daysLeftInMonth } from './dates'
-import { formatEuros, parseEuros } from './money'
+import { formatEuros, formatEurosShort, parseEuros } from './money'
 
 const plain = (s: string) => s.replace(/\u00a0/g, ' ')
 
@@ -30,5 +30,13 @@ describe('daysLeftInMonth', () => {
     expect(daysLeftInMonth('2026-12-22')).toBe(10)
     expect(daysLeftInMonth('2026-12-01')).toBe(31)
     expect(daysLeftInMonth('2026-02-28')).toBe(1)
+  })
+})
+
+describe('formatEurosShort', () => {
+  it('drops the cents when there are none', () => {
+    expect(plain(formatEurosShort(800))).toBe('8 €')
+    expect(plain(formatEurosShort(145000))).toBe('1.450 €')
+    expect(plain(formatEurosShort(4850))).toBe('48,50 €')
   })
 })

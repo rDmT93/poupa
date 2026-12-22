@@ -86,9 +86,34 @@ export const backupErrors: Record<BackupError, string> = {
   version: 'Esta cópia vem de uma versão que a app ainda não percebe.',
   setup: 'A cópia está danificada (faltam ou estão errados os dados de arranque).',
   transactions: 'A cópia está danificada (há movimentos com dados errados).',
+  bills: 'A cópia está danificada (há contas fixas com dados errados).',
+  payments: 'A cópia está danificada (há pagamentos com dados errados).',
 }
 
 /** "22 dez 2026" */
 export function fullDay(iso: string): string {
   return `${shortDay(iso)} ${yearOf(iso)}`
 }
+
+/** "segunda", "terça"… (lower case, for use inside a sentence) */
+export function weekdayLower(iso: string): string {
+  return weekdaysLong[weekdayOf(iso)].toLowerCase()
+}
+
+/** "ter" */
+export function weekdayShort(iso: string): string {
+  return weekdaysShort[weekdayOf(iso)]
+}
+
+/** 0–11 → "Janeiro" … "Dezembro" */
+export function monthNameCapitalised(index: number): string {
+  const name = monthsLong[index]
+  return name[0].toUpperCase() + name.slice(1)
+}
+
+/** "2026-11" → "Novembro" */
+export function monthOfYearMonth(yearMonth: string): string {
+  return monthNameCapitalised(Number(yearMonth.slice(5, 7)) - 1)
+}
+
+export const frequencyLabels = { monthly: 'Mensal', quarterly: 'Trimestral', yearly: 'Anual' } as const

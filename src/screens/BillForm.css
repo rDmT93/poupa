@@ -1,0 +1,19 @@
+.bill-form { display: flex; flex-direction: column; gap: 10px; }
+.bill-form label, .bill-label { font-weight: 500; }
+.bill-form input, .bill-form select { height: 48px; width: 100%; border: 1px solid #96827A; border-radius: 12px; padding: 0 14px; background: var(--card); color: var(--wing); font: 500 17px var(--font-body); }
+.bill-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; padding: 4px; border-radius: 14px; background: var(--button-secondary); }
+.bill-tabs-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.bill-tabs button { height: 44px; border: 0; border-radius: 10px; font: 600 15px var(--font-body); background: transparent; color: var(--wing); cursor: pointer; }
+.bill-tabs button[aria-pressed='true'] { background: var(--card); }
+.bill-invoices { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.bill-pair { display: grid; grid-template-columns: 110px 1fr; gap: 10px; }
+.bill-pair > div, .bill-form > div:not([class]) { display: flex; flex-direction: column; gap: 6px; }
+.bill-result { background: var(--sky); border-radius: 16px; padding: 16px 18px; display: flex; flex-direction: column; gap: 4px; }
+.bill-result strong { font-family: var(--font-heading); font-size: 40px; line-height: 1.05; letter-spacing: -0.03em; }
+.bill-result-note { color: #55483F; }
+.bill-save { height: 56px; border: 0; border-radius: 14px; background: var(--wing); color: #fff; font: 600 17px var(--font-body); cursor: pointer; }
+.bill-save:disabled { background: #E9D9CD; color: var(--text-secondary); cursor: default; }
+.bill-delete { height: 48px; border: 0; border-radius: 14px; background: var(--button-secondary); color: #7D2A12; font: 600 16px var(--font-body); cursor: pointer; }
+.bill-cancel { height: 48px; border: 0; border-radius: 14px; background: transparent; color: var(--cinnamon); font: 600 16px var(--font-body); cursor: pointer; }
+.bill-confirm { display: flex; flex-direction: column; gap: 8px; background: var(--above-allowance); border-radius: 14px; padding: 14px; }
+.bill-confirm p { margin: 0; }

@@ -27,3 +27,9 @@
 .today-legend span { display: flex; align-items: center; gap: 8px; }
 .today-legend img { width: 26px; height: 26px; }
 .today-settings { width: 44px; height: 44px; margin: -6px -10px -6px 0; border: 0; background: transparent; color: var(--text-secondary); display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.today-bills { display: flex; flex-direction: column; gap: 8px; }
+.today-bills-head { display: flex; justify-content: space-between; align-items: baseline; }
+.today-bills-head h2 { font: 600 16px var(--font-body); }
+.today-bills-head button { min-height: 44px; padding: 0 2px; border: 0; background: transparent; color: var(--cinnamon); font: 500 15px var(--font-body); cursor: pointer; }
+.today-bills-list { background: var(--card); border-radius: 14px; padding: 2px 16px; }
+.today-bills-list > div { display: flex; justify-content: space-between; align-items: center; min-height: 36px; }

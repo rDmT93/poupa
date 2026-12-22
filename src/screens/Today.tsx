@@ -1,10 +1,11 @@
 import { useMemo, useState } from 'react'
+import type { DueItem } from '../calc/bills'
 import { calendarDays, SPARROW_LIMIT, type Entry, type MonthBase } from '../calc/budget'
 import { dayOfMonth, daysInMonth, daysOfMonth, weekdayOf } from '../calc/dates'
-import { formatEuros } from '../calc/money'
+import { formatEuros, formatEurosShort } from '../calc/money'
 import { todaySummary } from '../calc/budget'
 import { birdImages } from '../birds'
-import { birdNames, longDate, monthTitle, weekdayAndNumber } from '../text/pt'
+import { birdNames, longDate, monthTitle, weekdayAndNumber, weekdayLower } from '../text/pt'
 import './Today.css'
 
 interface Props {
@@ -13,12 +14,14 @@ interface Props {
   entries: Entry[] // this month's transactions
   startDate: string
   onOpenSettings: () => void
+  upcoming: DueItem[] // unpaid bills due soonest
+  onOpenBills: () => void
 }
 
 const weekdayLetters = ['S', 'T', 'Q', 'Q', 'S', 'S', 'D'] // Monday first
 const legend = ['hoopoe', 'sparrow', 'kingfisher', 'magpie'] as const
 
-export default function Today({ today, base, entries, startDate, onOpenSettings }: Props) {
+export default function Today({ today, base, entries, startDate, onOpenSettings, upcoming, onOpenBills }: Props) {
   const [picked, setPicked] = useState(today)
   const summary = todaySummary(base, entries, today)
   const days = useMemo(() => daysOfMonth(today), [today])
@@ -112,6 +115,26 @@ export default function Today({ today, base, entries, startDate, onOpenSettings 
           ))}
         </div>
       </section>
+
+      {upcoming.length > 0 && (
+        <section className="today-bills">
+          <div className="today-bills-head">
+            <h2>Contas a chegar</h2>
+            <button type="button" onClick={onOpenBills}>Ver todas</button>
+          </div>
+          <div className="today-bills-list">
+            {upcoming.map((item) => (
+              <div key={item.bill.id}>
+                <span>{item.bill.name}, {weekdayLower(item.date)}</span>
+                <strong>
+                  {item.bill.kind === 'variable' ? 'cerca de ' : ''}
+                  {formatEurosShort(item.forecast)}
+                </strong>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
     </div>
   )
 }

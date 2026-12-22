@@ -1,10 +1,12 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useEffect, useState } from 'react'
+import type { Bill, Payment } from '../calc/bills'
 import { calendarDays, type Entry, type MonthBase } from '../calc/budget'
 import { daysOfMonth, monthOf } from '../calc/dates'
 import { groupByDay } from '../calc/groups'
 import { formatEuros } from '../calc/money'
 import { birdImages } from '../birds'
+import stork from '../birds/stork.svg'
 import { expenseCategories, incomeCategories } from '../data/categories'
 import type { Transaction } from '../data/db'
 import { allTransactions, deleteTransaction, restoreTransaction, updateTransaction } from '../data/transactions'
@@ -17,24 +19,32 @@ interface Props {
   base: MonthBase
   entries: Entry[] // this month's transactions, for the day birds
   startDate: string
+  bills: Bill[]
+  payments: Payment[]
 }
 
-type Kind = 'expense' | 'income'
+type Kind = 'expense' | 'bills' | 'income'
 const tabs: { kind: Kind; label: string }[] = [
   { kind: 'expense', label: 'Dia a dia' },
+  { kind: 'bills', label: 'Contas' },
   { kind: 'income', label: 'Entradas' },
 ]
 
 const categoryLabel = (t: Transaction) =>
   [...expenseCategories, ...incomeCategories].find((c) => c.id === t.category)?.label
 
-export default function Movements({ today, base, entries, startDate }: Props) {
+export default function Movements({ today, base, entries, startDate, bills, payments }: Props) {
   const [kind, setKind] = useState<Kind>('expense')
   const [editing, setEditing] = useState<Transaction | null>(null)
   const [deleted, setDeleted] = useState<Transaction | null>(null) // last deleted, for "Anular"
 
   const all = useLiveQuery(allTransactions, []) ?? []
   const groups = groupByDay(all.filter((t) => t.type === kind))
+  const paidGroups = groupByDay(
+    [...payments]
+      .sort((a, b) => (a.paidOn === b.paidOn ? (b.id ?? 0) - (a.id ?? 0) : a.paidOn < b.paidOn ? 1 : -1))
+      .map((p) => ({ ...p, date: p.paidOn })),
+  )
 
   const birds = new Map(
     calendarDays({ base, entries, today, startDate, days: daysOfMonth(today) }).map((d) => [d.iso, d.bird]),
@@ -47,6 +57,7 @@ export default function Movements({ today, base, entries, startDate }: Props) {
   }, [deleted])
 
   const sign = kind === 'income' ? '+' : ''
+  const billName = (id: number) => bills.find((b) => b.id === id)?.name ?? 'Conta apagada'
 
   return (
     <div className="movements">
@@ -59,13 +70,39 @@ export default function Movements({ today, base, entries, startDate }: Props) {
         ))}
       </div>
 
-      {groups.length === 0 && (
+      {kind === 'bills' && paidGroups.length === 0 && <p className="movements-empty">Ainda não pagaste nenhuma conta fixa.</p>}
+
+      {kind === 'bills' &&
+        paidGroups.map((g) => (
+          <section key={g.date} className="movements-group">
+            <div className="movements-group-head">
+              <h2>
+                <img src={stork} alt="" />
+                {dayGroupLabel(g.date, today)}
+              </h2>
+              <span>{formatEuros(g.total)}</span>
+            </div>
+            <div className="movements-list">
+              {g.items.map((p) => (
+                <div key={p.id} className="movements-static">
+                  <span className="movements-name">
+                    <span>{billName(p.billId)}</span>
+                    <small>Conta fixa</small>
+                  </span>
+                  <span className="movements-value">{formatEuros(p.amount)}</span>
+                </div>
+              ))}
+            </div>
+          </section>
+        ))}
+
+      {kind !== 'bills' && groups.length === 0 && (
         <p className="movements-empty">
           {kind === 'expense' ? 'Ainda não registaste nenhuma despesa.' : 'Ainda não registaste nenhuma entrada.'}
         </p>
       )}
 
-      {groups.map((g) => {
+      {kind !== 'bills' && groups.map((g) => {
         const bird = kind === 'income' ? 'hen' : monthOf(g.date) === monthOf(today) ? birds.get(g.date) : null
         return (
           <section key={g.date} className="movements-group">

@@ -2,10 +2,13 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { useEffect, useState } from 'react'
 import './App.css'
 import { playStartupSound } from './audio/startup-sound'
-import { todayISO } from './calc/dates'
+import { monthOf, todayISO } from './calc/dates'
+import { dueItems, fixedBillsTotal } from './calc/bills'
 import type { Entry } from './calc/budget'
+import { db } from './data/db'
 import { readSetup, saveSetup, type Setup } from './data/settings'
 import { transactionsOfMonth } from './data/transactions'
+import FixedBills from './screens/FixedBills'
 import Movements from './screens/Movements'
 import Register from './screens/Register'
 import Settings from './screens/Settings'
@@ -46,6 +49,8 @@ export default function App() {
   const today = useToday()
   // this month's transactions; the query re-runs by itself whenever the data changes
   const entries: Entry[] = useLiveQuery(() => transactionsOfMonth(today), [today]) ?? []
+  const bills = useLiveQuery(() => db.bills.toArray(), []) ?? []
+  const payments = useLiveQuery(() => db.payments.toArray(), []) ?? []
 
   useEffect(() => {
     playStartupSound()
@@ -75,15 +80,21 @@ export default function App() {
     )
   }
 
-  const base = { income: setup.income, fixedBills: 0, goals: 0 }
+  const base = { income: setup.income, fixedBills: fixedBillsTotal(bills, payments, monthOf(today)), goals: 0 }
+  const upcoming = dueItems(bills, payments, today).filter((i) => !i.payment).slice(0, 2)
 
   return (
     <div className="shell">
       <main>
         {tab === 'today' ? (
-          <Today today={today} base={base} entries={entries} startDate={setup.startDate} onOpenSettings={() => setSettingsOpen(true)} />
+          <Today today={today} base={base} entries={entries} startDate={setup.startDate} onOpenSettings={() => setSettingsOpen(true)}
+            upcoming={upcoming}
+            onOpenBills={() => setTab('fixed-bills')}
+          />
         ) : tab === 'movements' ? (
-          <Movements today={today} base={base} entries={entries} startDate={setup.startDate} />
+          <Movements today={today} base={base} entries={entries} startDate={setup.startDate} bills={bills} payments={payments} />
+        ) : tab === 'fixed-bills' ? (
+          <FixedBills today={today} bills={bills} payments={payments} notify={setToast} />
         ) : (
           <h1>{tabs.find((t) => t.id === tab)!.label}</h1>
         )}
@@ -101,7 +112,7 @@ export default function App() {
           onClose={() => setRegistering(false)}
           onSaved={(type) => {
             setRegistering(false)
-            setToast(type === 'expense' ? 'Despesa guardada' : 'Entrada guardada')
+            setToast(type === 'expense' ? 'Despesa guardada' : type === 'income' ? 'Entrada guardada' : 'Conta fixa guardada')
           }}
         />
       )}

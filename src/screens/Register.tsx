@@ -3,7 +3,9 @@ import { previewRegistration, type BirdId, type Entry, type MonthBase, type Prev
 import { pressKey, rawToCents } from '../calc/keypad'
 import { formatEuros } from '../calc/money'
 import { expenseCategories, incomeCategories } from '../data/categories'
+import { addBill } from '../data/bills'
 import { addTransaction } from '../data/transactions'
+import BillForm from './BillForm'
 import { birdMeanings, birdNames, monthsLong, recentDays, weekdayAndDay } from '../text/pt'
 import { birdImages } from '../birds'
 import './Register.css'
@@ -15,7 +17,7 @@ interface Props {
   base: MonthBase
   entries: Entry[] // this month's saved transactions
   onClose: () => void
-  onSaved: (type: 'expense' | 'income') => void
+  onSaved: (kind: 'expense' | 'income' | 'bill') => void
 }
 
 /** The two lines under the bird: what this does to today, and to the days after. */
@@ -52,7 +54,8 @@ function impactText(p: Preview, amount: number, date: string) {
 }
 
 export default function Register({ today, base, entries, onClose, onSaved }: Props) {
-  const [type, setType] = useState<'expense' | 'income'>('expense')
+  const [mode, setMode] = useState<'expense' | 'income' | 'bill'>('expense')
+  const type = mode === 'bill' ? 'expense' : mode // what the money preview below works with
   const [raw, setRaw] = useState('0')
   const [categories, setCategories] = useState({ expense: 'restaurants', income: 'salary' })
   const [date, setDate] = useState(today)
@@ -90,14 +93,24 @@ export default function Register({ today, base, entries, onClose, onSaved }: Pro
           </svg>
         </button>
         <div className="register-tabs">
-          {(['expense', 'income'] as const).map((t) => (
-            <button key={t} type="button" aria-pressed={type === t} onClick={() => setType(t)}>
-              {t === 'expense' ? 'Despesa' : 'Entrada'}
+          {(['expense', 'income', 'bill'] as const).map((m) => (
+            <button key={m} type="button" aria-pressed={mode === m} onClick={() => setMode(m)}>
+              {m === 'expense' ? 'Despesa' : m === 'income' ? 'Entrada' : 'Conta fixa'}
             </button>
           ))}
         </div>
       </div>
 
+      {mode === 'bill' ? (
+        <BillForm
+          today={today}
+          onSave={async (bill) => {
+            await addBill(bill)
+            onSaved('bill')
+          }}
+        />
+      ) : (
+        <>
       <div className="register-amount">{raw} €</div>
 
       <div className={`register-impact${bird === 'magpie' ? ' register-impact-over' : ''}`} aria-live="polite">
@@ -151,6 +164,8 @@ export default function Register({ today, base, entries, onClose, onSaved }: Pro
       <button type="button" className="register-save" disabled={amount <= 0 || saving} onClick={save}>
         {type === 'expense' ? 'Guardar despesa' : 'Guardar entrada'}
       </button>
+        </>
+      )}
     </div>
   )
 }

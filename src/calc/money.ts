@@ -23,3 +23,9 @@ export function parseEuros(text: string): number | null {
   if (!/^\d+(\.\d{1,2})?$/.test(t)) return null
   return Math.round(parseFloat(t) * 100)
 }
+
+/** "8 €" for whole amounts, "48,50 €" otherwise. */
+export function formatEurosShort(cents: number): string {
+  if (cents % 100 !== 0) return formatEuros(cents)
+  return formatEuros(cents).replace(/,00(?=\D*$)/, '')
+}

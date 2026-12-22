@@ -15,6 +15,13 @@ interface Props {
   notify: (message: string) => void
 }
 
+/** "3 movimentos e 2 contas fixas" */
+function countText(transactions: number, bills: number): string {
+  const tx = transactions === 1 ? '1 movimento' : `${transactions} movimentos`
+  const b = bills === 1 ? '1 conta fixa' : `${bills} contas fixas`
+  return `${tx} e ${b}`
+}
+
 function download(fileName: string, text: string) {
   const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }))
   const link = document.createElement('a')
@@ -31,14 +38,14 @@ export default function Settings({ today, income, onSaveIncome, onRestored, onCl
   const [lastBackup, setLastBackup] = useState<string | null>(null)
   const [incoming, setIncoming] = useState<Backup | null>(null) // a valid file waiting for confirmation
   const [problem, setProblem] = useState<string | null>(null)
-  const [currentCount, setCurrentCount] = useState(0)
+  const [current, setCurrent] = useState({ transactions: 0, bills: 0 })
   const fileInput = useRef<HTMLInputElement>(null)
 
   const newIncome = parseEuros(incomeText)
 
   useEffect(() => {
     readLastBackup().then(setLastBackup)
-    db.transactions.count().then(setCurrentCount)
+    Promise.all([db.transactions.count(), db.bills.count()]).then(([transactions, bills]) => setCurrent({ transactions, bills }))
   }, [])
 
   useEffect(() => {
@@ -129,12 +136,12 @@ export default function Settings({ today, income, onSaveIncome, onRestored, onCl
             <div className="settings-confirm">
               <p>
                 <strong>Cópia encontrada:</strong>{' '}
-                {incoming.transactions.length === 1 ? '1 movimento' : `${incoming.transactions.length} movimentos`},
+                {countText(incoming.transactions.length, incoming.bills.length)},
                 rendimento de {formatEuros(incoming.setup.income)}
                 {incoming.exportedAt ? `, feita a ${fullDay(incoming.exportedAt.slice(0, 10))}` : ''}.
               </p>
               <p>
-                Isto <strong>substitui todos os dados que tens agora</strong> ({currentCount === 1 ? '1 movimento' : `${currentCount} movimentos`}).
+                Isto <strong>substitui todos os dados que tens agora</strong> ({countText(current.transactions, current.bills)}).
                 Se quiseres guardá-los, exporta uma cópia primeiro.
               </p>
               <button type="button" className="settings-danger" onClick={confirmRestore}>Substituir os meus dados</button>

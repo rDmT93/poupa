@@ -1,4 +1,4 @@
-import { buildBackup, type Backup } from '../calc/backup'
+import { buildBackup, type Backup, type BackupBill, type BackupPayment } from '../calc/backup'
 import { db } from './db'
 import { readSetup } from './settings'
 
@@ -6,8 +6,18 @@ import { readSetup } from './settings'
 export async function createBackup(now = new Date()): Promise<Backup> {
   const setup = await readSetup()
   if (!setup) throw new Error('Nothing to back up yet')
-  const transactions = await db.transactions.orderBy('date').toArray()
-  return buildBackup({ income: setup.income, startDate: setup.startDate }, transactions, now)
+  const [transactions, bills, payments] = await Promise.all([
+    db.transactions.orderBy('date').toArray(),
+    db.bills.toArray(),
+    db.payments.toArray(),
+  ])
+  return buildBackup(
+    { income: setup.income, startDate: setup.startDate },
+    transactions,
+    bills as BackupBill[],
+    payments as BackupPayment[],
+    now,
+  )
 }
 
 export async function markBackupDone(isoDate: string): Promise<void> {
@@ -21,9 +31,11 @@ export async function readLastBackup(): Promise<string | null> {
 
 /** Replaces all data with the backup, in one transaction: either everything changes or nothing does. */
 export async function restoreBackup(backup: Backup): Promise<void> {
-  await db.transaction('rw', db.transactions, db.settings, async () => {
-    await db.transactions.clear()
+  await db.transaction('rw', db.transactions, db.settings, db.bills, db.payments, async () => {
+    await Promise.all([db.transactions.clear(), db.bills.clear(), db.payments.clear()])
     await db.transactions.bulkAdd(backup.transactions)
+    await db.bills.bulkAdd(backup.bills)
+    await db.payments.bulkAdd(backup.payments)
     await db.settings.bulkPut([
       { key: 'income', value: backup.setup.income },
       { key: 'startDate', value: backup.setup.startDate },

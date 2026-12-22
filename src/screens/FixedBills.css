@@ -1,0 +1,31 @@
+.bills { display: flex; flex-direction: column; gap: 18px; max-width: 520px; margin: 0 auto; }
+.bills header { position: relative; padding-right: 96px; display: flex; flex-direction: column; gap: 6px; }
+.bills header img { position: absolute; right: 0; top: -4px; width: 88px; height: 88px; }
+.bills h1 { font-size: 30px; letter-spacing: -0.02em; }
+.bills header p { margin: 0; color: var(--text-secondary); line-height: 1.35; }
+.bills section { display: flex; flex-direction: column; gap: 8px; }
+.bills-head { display: flex; justify-content: space-between; align-items: baseline; }
+.bills-head h2 { font: 600 16px var(--font-body); }
+.bills-head span { font-weight: 600; }
+.bills-row { background: var(--card); border-radius: 14px; padding: 8px 12px; display: grid; grid-template-columns: 40px 1fr auto; align-items: center; gap: 10px; }
+.bills-day { display: flex; flex-direction: column; align-items: center; line-height: 1.1; }
+.bills-day strong { font: 700 20px var(--font-heading); }
+.bills-day small { color: var(--text-secondary); font-size: 12px; }
+.bills-name { border: 0; background: transparent; padding: 6px 0; text-align: left; font: inherit; color: var(--wing); display: flex; flex-direction: column; gap: 2px; cursor: pointer; }
+.bills-name span { font-weight: 500; font-size: 16px; }
+.bills-name small { color: var(--text-secondary); font-size: 13px; }
+.bills-pay { min-height: 44px; padding: 0 14px; border: 0; border-radius: 12px; background: var(--wing); color: #fff; font: 600 14px var(--font-body); cursor: pointer; }
+.bills-note { margin: 0; color: var(--text-secondary); }
+.bills-paid { background: var(--card); border-radius: 14px; padding: 4px 14px; }
+.bills-paid > div { display: grid; grid-template-columns: 28px 1fr auto auto; align-items: center; gap: 10px; min-height: 44px; }
+.bills-paid > div:has(.bills-other) { grid-template-columns: 1fr auto; }
+.bills-paid-day { color: var(--text-secondary); }
+.bills-paid-value { font-weight: 600; font-variant-numeric: tabular-nums; }
+.bills-paid button { min-height: 44px; padding: 0 4px; border: 0; background: transparent; color: var(--cinnamon); font: 600 14px var(--font-body); cursor: pointer; }
+.bills-other { text-align: left; padding: 0 !important; color: var(--wing) !important; font-weight: 500 !important; font-size: 15px !important; }
+.bills-add { min-height: 48px; border: 0; background: transparent; color: var(--cinnamon); font: 600 16px var(--font-body); text-align: left; padding: 0; cursor: pointer; }
+.bills-overlay { position: fixed; inset: 0; z-index: 20; background: var(--plumage); padding: 14px 20px 24px; display: flex; flex-direction: column; gap: 14px; overflow-y: auto; max-width: 480px; margin: 0 auto; }
+@media (min-width: 900px) { .bills-overlay { inset: 24px 0; border-radius: 24px; box-shadow: 0 0 0 100vmax rgba(36, 26, 23, 0.45); } }
+.bills-overlay-top { display: flex; justify-content: space-between; align-items: center; }
+.bills-overlay-top h2 { font-size: 24px; }
+.bills-overlay-top button { min-height: 44px; border: 0; background: transparent; color: var(--cinnamon); font: 600 15px var(--font-body); cursor: pointer; }
