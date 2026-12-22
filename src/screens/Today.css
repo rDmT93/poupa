@@ -6,7 +6,7 @@
 .today-date { color: var(--text-secondary); }
 .today-card { position: relative; background: var(--crest); border-radius: 20px; padding: 16px 20px; display: flex; flex-direction: column; gap: 10px; }
 .today-card h1 { font: 500 16px var(--font-body); padding-right: 100px; }
-.today-bird { position: absolute; right: 18px; top: 16px; width: 92px; height: 92px; border-radius: 50%; background: var(--sky); display: flex; align-items: center; justify-content: center; }
+.today-bird { position: absolute; right: 18px; top: 16px; width: 92px; height: 92px; border-radius: 50%; background: var(--card); display: flex; align-items: center; justify-content: center; }
 .today-bird img { width: 72px; height: 72px; }
 .today-value { font-family: var(--font-heading); font-weight: 700; font-size: 62px; line-height: 1; letter-spacing: -0.03em; }
 .today-bar { height: 8px; border-radius: 4px; background: var(--card); margin-top: 6px; }
@@ -20,7 +20,6 @@
 .today-weekdays { font-size: 12px; color: var(--text-secondary); text-align: center; }
 .today-day { position: relative; padding: 0; height: 44px; border: 0; border-radius: 4px; overflow: hidden; background: var(--sky); color: var(--text-secondary); font: inherit; font-size: 13px; cursor: pointer; }
 .today-day img { position: absolute; inset: 0; width: 100%; height: 100%; padding: 3px; object-fit: contain; }
-.today-day.is-over { background: var(--above-allowance); }
 .today-day:not(:has(img)) { background: var(--card); }
 .today-day.is-picked { box-shadow: inset 0 0 0 3px var(--wing); }
 .today-legend { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px 12px; font-size: 13px; color: var(--text-secondary); }

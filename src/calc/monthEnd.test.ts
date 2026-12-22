@@ -64,7 +64,7 @@ describe('summariseMonth', () => {
     const s = summariseMonth({ base, entries, month: '2026-12', startDate: '2026-12-01' })
     const total = s.days.hoopoe + s.days.sparrow + s.days.kingfisher + s.days.magpie
     expect(total).toBe(31)
-    expect(s.days.sparrow).toBe(2)
+    expect(s.days.sparrow).toBe(1) // only the 4 € day; 10 € is over a quarter of that day's allowance
     expect(s.days.magpie).toBeGreaterThanOrEqual(1)
   })
 

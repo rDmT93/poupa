@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import type { DueItem } from '../calc/bills'
-import { calendarDays, SPARROW_LIMIT, type Entry, type MonthBase } from '../calc/budget'
+import { calendarDays, SPARROW_SHARE, sparrowLimit, type Entry, type MonthBase } from '../calc/budget'
 import { dayOfMonth, daysInMonth, daysOfMonth, weekdayOf } from '../calc/dates'
 import { formatEuros, formatEurosShort } from '../calc/money'
 import { todaySummary } from '../calc/budget'
@@ -21,6 +21,23 @@ interface Props {
 
 const weekdayLetters = ['S', 'T', 'Q', 'Q', 'S', 'S', 'D'] // Monday first
 const legend = ['hoopoe', 'sparrow', 'kingfisher', 'magpie'] as const
+
+/**
+ * Background of a day, palette colours only: Céu while little is spent (up to the sparrow limit), the
+ * secondary-button tone while within the allowance, and above it a run from that tone to Crista, which it
+ * reaches once over by a whole allowance. The card and the calendar days share it.
+ */
+/** Share of Crista that a day just over its allowance already has, so it differs from a day within it. */
+const OVER_START = 0.25
+
+const orange = (share: number) => `color-mix(in srgb, var(--crest) ${Math.round(share * 100)}%, var(--button-secondary))`
+
+function dayTone(spent: number, allowance: number): string {
+  const limit = Math.max(allowance, 0)
+  if (spent <= sparrowLimit(allowance)) return 'var(--sky)'
+  if (spent <= limit) return 'var(--button-secondary)'
+  return orange(OVER_START + (1 - OVER_START) * Math.min(1, (spent - limit) / (limit || 1)))
+}
 
 export default function Today({ today, base, entries, startDate, onOpenSettings, upcoming, onOpenBills, onOpenBirds }: Props) {
   const [picked, setPicked] = useState(today)
@@ -43,8 +60,8 @@ export default function Today({ today, base, entries, startDate, onOpenSettings,
 
   const legendText: Record<(typeof legend)[number], string> = {
     hoopoe: 'sem gastos',
-    sparrow: `até ${formatEuros(SPARROW_LIMIT)}`,
-    kingfisher: `até ${formatEuros(Math.max(summary.allowance, SPARROW_LIMIT))}`,
+    sparrow: `até ${formatEuros(sparrowLimit(summary.allowance))} (${Math.round(SPARROW_SHARE * 100)} %)`,
+    kingfisher: `até ${formatEuros(Math.max(summary.allowance, 0))}`,
     magpie: 'acima',
   }
 
@@ -64,7 +81,7 @@ export default function Today({ today, base, entries, startDate, onOpenSettings,
         </button>
       </div>
 
-      <section className="today-card">
+      <section className="today-card" style={{ background: dayTone(summary.spentToday, summary.allowance) }}>
         <h1>{over ? 'Passaste da folga de hoje' : 'Ainda podes gastar hoje'}</h1>
         <div className="today-bird">
           <img src={birdImages[summary.bird]} alt={`${birdNames[summary.bird]}, a ave de hoje`} />
@@ -91,7 +108,6 @@ export default function Today({ today, base, entries, startDate, onOpenSettings,
           {Array.from({ length: leadingBlanks }, (_, i) => <span key={`b${i}`} />)}
           {calendar.map((d) => {
             const classes = ['today-day']
-            if (d.bird === 'magpie') classes.push('is-over')
             if (d.iso === picked) classes.push('is-picked')
             return (
               <button
@@ -100,6 +116,7 @@ export default function Today({ today, base, entries, startDate, onOpenSettings,
                 className={classes.join(' ')}
                 aria-pressed={d.iso === picked}
                 aria-label={caption(d) + (d.bird ? `, ${birdNames[d.bird].toLowerCase()}` : '')}
+                style={d.state === 'tracked' ? { background: dayTone(d.spent, d.allowance) } : undefined}
                 onClick={() => setPicked(d.iso)}
               >
                 {d.bird ? <img src={birdImages[d.bird]} alt="" /> : <span>{dayOfMonth(d.iso)}</span>}

@@ -20,8 +20,11 @@ export interface MonthBase {
 
 export type BirdId = 'hoopoe' | 'sparrow' | 'kingfisher' | 'magpie' | 'hen'
 
-/** Spending up to this much in a day counts as "small" (sparrow). Still an open question in the context doc. */
-export const SPARROW_LIMIT = 1200
+/** Share of the day's allowance that still counts as "small" spending (sparrow). */
+export const SPARROW_SHARE = 0.25
+
+/** Spending up to this much in a day counts as "small" (sparrow): a quarter of that day's allowance (decided by Ricardo, 22 Dec 2026). */
+export const sparrowLimit = (allowance: number) => Math.max(0, Math.round(allowance * SPARROW_SHARE))
 
 const sum = (entries: Entry[]) => entries.reduce((total, e) => total + e.amount, 0)
 
@@ -46,7 +49,7 @@ export const spentOn = (entries: Entry[], date: string) =>
 export function birdFor(p: { type: Entry['type']; amount: number; dayTotal: number; allowance: number }): BirdId {
   if (p.type === 'income') return 'hen'
   if (p.amount === 0) return 'hoopoe'
-  if (p.dayTotal <= SPARROW_LIMIT) return 'sparrow'
+  if (p.dayTotal <= sparrowLimit(p.allowance)) return 'sparrow'
   if (p.dayTotal <= p.allowance) return 'kingfisher'
   return 'magpie'
 }

@@ -75,7 +75,7 @@ Mostra também quantos dias teve cada ave ("4 dias sem gastos").
 | Águia | investimento | vê longe e sobe com as correntes |
 | Andorinha | movimentos | vai e vem, sempre em movimento (acrescentada a 22 dez 2026, desenhada na app) |
 
-- Calendário nos mocks: 0 € poupa; até 12 € pardal; até à folga guarda-rios; acima pega-rabuda.
+- Calendário nos mocks: 0 € poupa; até 12 € pardal; até à folga guarda-rios; acima pega-rabuda. (Revisto a 22 dez 2026 pelo Ricardo: o limite do pardal é 25 % da folga do dia, não 12 € fixos (a legenda mostra "(25 %)").)
 - Ao registar uma despesa, a ave muda enquanto se escreve, a contar com o que já se gastou nesse dia. Com 0 € escrito aparece a poupa. Nas entradas aparece a galinha.
 - A legenda completa está no ecrã "As aves", com atalho por baixo do calendário em Hoje e no menu do computador.
 
@@ -131,6 +131,6 @@ Os valores são todos inventados. Cada ecrã funciona sozinho em modo Play e nã
 - O ordenado registado como entrada substitui o rendimento previsto, para não contar duas vezes?
 - As contas trimestrais e anuais precisam também do mês do próximo pagamento.
 - O que acontece a contas não pagas e a objetivos não marcados quando o mês acaba?
-- O limite do pardal fica em 12 € fixos ou passa a ser uma parte da folga (por exemplo, metade)?
+- ~~O limite do pardal fica em 12 € fixos ou passa a ser uma parte da folga?~~ Decidido a 22 dez 2026: 25 % da folga do dia.
 - Os "160 € a guardar" do ecrã Começar são um total que se divide pelos objetivos. O que fazer com a parte sem objetivo?
 - Onde fica alojada a app para se poder instalar no telemóvel?
