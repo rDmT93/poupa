@@ -6,6 +6,7 @@ const bills = [{ id: 1, name: 'Renda', kind: 'fixed' as const, amount: 42000, in
 const payments = [{ id: 1, billId: 1, month: '2026-12', amount: 42000, paidOn: '2026-12-01' }]
 const goals = [{ id: 1, name: 'Viagem', type: 'saving' as const, target: 60000, saved: 36000, invested: 0, monthly: 6000, rate: 0, bird: 'bee-eater' as const }]
 const deposits = [{ id: 1, goalId: 1, month: '2026-12', amount: 6000 }]
+const budgets = [{ id: 1, category: 'restaurants', name: 'Restaurantes', limit: 12000 }, { id: 2, category: 'custom-abc', name: 'Animais', limit: 3000 }]
 const transactions = [
   { type: 'expense' as const, amount: 1500, date: '2026-12-22', category: 'restaurants', note: 'Jantar' },
   { type: 'income' as const, amount: 5000, date: '2026-12-20' },
@@ -13,7 +14,7 @@ const transactions = [
 
 describe('backup round trip', () => {
   it('what is exported can be imported unchanged', () => {
-    const text = JSON.stringify(buildBackup(setup, transactions, bills, payments, goals, deposits, new Date('2026-12-22T10:00:00Z')))
+    const text = JSON.stringify(buildBackup(setup, transactions, bills, payments, goals, deposits, budgets, new Date('2026-12-22T10:00:00Z')))
     const result = parseBackup(text)
     expect(result.ok).toBe(true)
     if (result.ok) {
@@ -23,6 +24,7 @@ describe('backup round trip', () => {
       expect(result.backup.payments).toEqual(payments)
       expect(result.backup.goals).toEqual(goals)
       expect(result.backup.deposits).toEqual(deposits)
+      expect(result.backup.budgets).toEqual(budgets)
     }
   })
 
@@ -32,7 +34,7 @@ describe('backup round trip', () => {
 })
 
 describe('parseBackup rejects bad files', () => {
-  const good = () => JSON.parse(JSON.stringify(buildBackup(setup, transactions, bills, payments, goals, deposits, new Date())))
+  const good = () => JSON.parse(JSON.stringify(buildBackup(setup, transactions, bills, payments, goals, deposits, budgets, new Date())))
   const errorOf = (data: unknown) => {
     const r = parseBackup(typeof data === 'string' ? data : JSON.stringify(data))
     return r.ok ? null : r.error
@@ -43,7 +45,7 @@ describe('parseBackup rejects bad files', () => {
     expect(errorOf('[1,2]')).toBe('not-poupa')
     expect(errorOf('null')).toBe('not-poupa')
     expect(errorOf({ ...good(), app: 'other' })).toBe('not-poupa')
-    expect(errorOf({ ...good(), version: 4 })).toBe('version')
+    expect(errorOf({ ...good(), version: 5 })).toBe('version')
   })
 
   it('bad setup', () => {
@@ -88,6 +90,21 @@ describe('parseBackup rejects bad files', () => {
     expect(errorOf({ ...good(), goals: [goal, goal] })).toBe('goals')
     expect(errorOf({ ...good(), deposits: [{ ...deposits[0], goalId: 9 }] })).toBe('deposits')
     expect(errorOf({ ...good(), deposits: [{ ...deposits[0], month: '2026-13' }] })).toBe('deposits')
+  })
+
+  it('bad budgets', () => {
+    const withBudget = (b: unknown) => ({ ...good(), budgets: [b] })
+    const budget = budgets[0]
+    expect(errorOf(withBudget({ ...budget, category: 'salary' }))).toBe('budgets')
+    expect(errorOf(withBudget({ ...budget, limit: 0 }))).toBe('budgets')
+    expect(errorOf(withBudget({ ...budget, name: '' }))).toBe('budgets')
+    expect(errorOf({ ...good(), budgets: [budget, { ...budget, id: 9 }] })).toBe('budgets')
+  })
+
+  it('still accepts version 3 files, without budgets', () => {
+    const v3 = { app: 'poupa', version: 3, setup, transactions, bills, payments, goals, deposits }
+    const r = parseBackup(JSON.stringify(v3))
+    expect(r.ok && r.backup.budgets.length === 0 && r.backup.goals.length === 1).toBe(true)
   })
 
   it('still accepts version 2 files, without goals', () => {

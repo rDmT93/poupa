@@ -4,11 +4,13 @@ import './App.css'
 import { playStartupSound } from './audio/startup-sound'
 import { monthOf, todayISO } from './calc/dates'
 import { dueItems, fixedBillsTotal } from './calc/bills'
+import { expenseCategoriesFor } from './calc/budgets'
 import { goalsReserve } from './calc/goals'
 import type { Entry } from './calc/budget'
 import { db } from './data/db'
 import { readSetup, saveSetup, type Setup } from './data/settings'
 import { transactionsOfMonth } from './data/transactions'
+import Budgets from './screens/Budgets'
 import FixedBills from './screens/FixedBills'
 import Goals from './screens/Goals'
 import Movements from './screens/Movements'
@@ -55,6 +57,7 @@ export default function App() {
   const payments = useLiveQuery(() => db.payments.toArray(), []) ?? []
   const goals = useLiveQuery(() => db.goals.toArray(), []) ?? []
   const deposits = useLiveQuery(() => db.deposits.toArray(), []) ?? []
+  const budgets = useLiveQuery(() => db.budgets.toArray(), []) ?? []
 
   useEffect(() => {
     playStartupSound()
@@ -85,6 +88,7 @@ export default function App() {
   }
 
   const base = { income: setup.income, fixedBills: fixedBillsTotal(bills, payments, monthOf(today)), goals: goalsReserve(goals, deposits, monthOf(today)) }
+  const expenseCats = expenseCategoriesFor(budgets)
   const upcoming = dueItems(bills, payments, today).filter((i) => !i.payment).slice(0, 2)
 
   return (
@@ -96,9 +100,11 @@ export default function App() {
             onOpenBills={() => setTab('fixed-bills')}
           />
         ) : tab === 'movements' ? (
-          <Movements today={today} base={base} entries={entries} startDate={setup.startDate} bills={bills} payments={payments} />
+          <Movements today={today} base={base} entries={entries} startDate={setup.startDate} bills={bills} payments={payments} expenseCats={expenseCats} />
         ) : tab === 'fixed-bills' ? (
           <FixedBills today={today} bills={bills} payments={payments} notify={setToast} />
+        ) : tab === 'budgets' ? (
+          <Budgets today={today} budgets={budgets} entries={entries} notify={setToast} />
         ) : tab === 'goals' ? (
           <Goals today={today} goals={goals} deposits={deposits} notify={setToast} />
         ) : (
@@ -115,6 +121,7 @@ export default function App() {
           today={today}
           base={base}
           entries={entries}
+          expenseCats={expenseCats}
           onClose={() => setRegistering(false)}
           onSaved={(type) => {
             setRegistering(false)

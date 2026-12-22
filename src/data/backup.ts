@@ -1,4 +1,4 @@
-import { buildBackup, type Backup, type BackupBill, type BackupDeposit, type BackupGoal, type BackupPayment } from '../calc/backup'
+import { buildBackup, type Backup, type BackupBill, type BackupBudget, type BackupDeposit, type BackupGoal, type BackupPayment } from '../calc/backup'
 import { db } from './db'
 import { readSetup } from './settings'
 
@@ -6,12 +6,13 @@ import { readSetup } from './settings'
 export async function createBackup(now = new Date()): Promise<Backup> {
   const setup = await readSetup()
   if (!setup) throw new Error('Nothing to back up yet')
-  const [transactions, bills, payments, goals, deposits] = await Promise.all([
+  const [transactions, bills, payments, goals, deposits, budgets] = await Promise.all([
     db.transactions.orderBy('date').toArray(),
     db.bills.toArray(),
     db.payments.toArray(),
     db.goals.toArray(),
     db.deposits.toArray(),
+    db.budgets.toArray(),
   ])
   return buildBackup(
     { income: setup.income, startDate: setup.startDate },
@@ -20,6 +21,7 @@ export async function createBackup(now = new Date()): Promise<Backup> {
     payments as BackupPayment[],
     goals as BackupGoal[],
     deposits as BackupDeposit[],
+    budgets as BackupBudget[],
     now,
   )
 }
@@ -35,13 +37,14 @@ export async function readLastBackup(): Promise<string | null> {
 
 /** Replaces all data with the backup, in one transaction: either everything changes or nothing does. */
 export async function restoreBackup(backup: Backup): Promise<void> {
-  await db.transaction('rw', [db.transactions, db.settings, db.bills, db.payments, db.goals, db.deposits], async () => {
-    await Promise.all([db.transactions.clear(), db.bills.clear(), db.payments.clear(), db.goals.clear(), db.deposits.clear()])
+  await db.transaction('rw', [db.transactions, db.settings, db.bills, db.payments, db.goals, db.deposits, db.budgets], async () => {
+    await Promise.all([db.transactions.clear(), db.bills.clear(), db.payments.clear(), db.goals.clear(), db.deposits.clear(), db.budgets.clear()])
     await db.transactions.bulkAdd(backup.transactions)
     await db.bills.bulkAdd(backup.bills)
     await db.payments.bulkAdd(backup.payments)
     await db.goals.bulkAdd(backup.goals)
     await db.deposits.bulkAdd(backup.deposits)
+    await db.budgets.bulkAdd(backup.budgets)
     await db.settings.bulkPut([
       { key: 'income', value: backup.setup.income },
       { key: 'startDate', value: backup.setup.startDate },

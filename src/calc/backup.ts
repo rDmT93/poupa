@@ -1,4 +1,5 @@
 import type { Bill, Payment } from './bills'
+import { isValidBudgetCategory, type Budget } from './budgets'
 import { GOAL_BIRDS, type Deposit, type Goal, type GoalBirdId } from './goals'
 import { isValidISODate } from './dates'
 
@@ -17,9 +18,11 @@ export type BackupPayment = Omit<Payment, 'id'> & { id: number }
 export type BackupGoal = Required<Pick<Goal, 'id'>> & Omit<Goal, 'id'>
 export type BackupDeposit = Omit<Deposit, 'id'> & { id: number }
 
+export type BackupBudget = Required<Pick<Budget, 'id'>> & Omit<Budget, 'id'>
+
 export interface Backup {
   app: 'poupa'
-  version: 3
+  version: 4
   exportedAt: string // ISO timestamp
   setup: { income: number; startDate: string }
   transactions: BackupTransaction[]
@@ -27,6 +30,7 @@ export interface Backup {
   payments: BackupPayment[]
   goals: BackupGoal[]
   deposits: BackupDeposit[]
+  budgets: BackupBudget[]
 }
 
 export const MAX_BACKUP_BYTES = 5 * 1024 * 1024
@@ -39,11 +43,12 @@ export function buildBackup(
   payments: BackupPayment[],
   goals: BackupGoal[],
   deposits: BackupDeposit[],
+  budgets: BackupBudget[],
   now: Date,
 ): Backup {
   return {
     app: 'poupa',
-    version: 3,
+    version: 4,
     exportedAt: now.toISOString(),
     setup: { income: setup.income, startDate: setup.startDate },
     transactions: transactions.map((t) => ({
@@ -63,6 +68,7 @@ export function buildBackup(
       monthly: g.monthly, rate: g.rate, bird: g.bird,
     })),
     deposits: deposits.map((d) => ({ id: d.id, goalId: d.goalId, month: d.month, amount: d.amount })),
+    budgets: budgets.map((b) => ({ id: b.id, category: b.category, name: b.name, limit: b.limit })),
   }
 }
 
@@ -70,7 +76,7 @@ export function backupFileName(isoDate: string): string {
   return `poupa-copia-${isoDate}.json`
 }
 
-export type BackupError = 'too-large' | 'not-json' | 'not-poupa' | 'version' | 'setup' | 'transactions' | 'bills' | 'payments' | 'goals' | 'deposits' | 'goals' | 'deposits'
+export type BackupError = 'too-large' | 'not-json' | 'not-poupa' | 'version' | 'setup' | 'transactions' | 'bills' | 'payments' | 'goals' | 'deposits' | 'budgets' | 'goals' | 'deposits'
 export type ParseResult = { ok: true; backup: Backup } | { ok: false; error: BackupError }
 
 const isCents = (v: unknown): v is number => typeof v === 'number' && Number.isInteger(v) && v > 0 && v <= 1e11
@@ -135,10 +141,22 @@ function parseDeposit(raw: unknown, goalIds: Set<number>): BackupDeposit | null 
   return { id, goalId, month, amount }
 }
 
+function parseBudget(raw: unknown): BackupBudget | null {
+  if (!isObject(raw)) return null
+  const { id, category, name, limit } = raw
+  if (
+    !isInt(id, 1, 1e9) ||
+    typeof category !== 'string' || category.length > 40 || !isValidBudgetCategory(category) ||
+    typeof name !== 'string' || name.length < 1 || name.length > 40 ||
+    !isCents(limit)
+  ) return null
+  return { id, category, name, limit }
+}
+
 /**
  * Reads a backup file's text and checks everything before the app touches its own data.
  * Only known fields are kept, so a hand-edited file cannot smuggle anything else in.
- * Older files (version 1 has no bills, version 2 no goals) are still accepted.
+ * Older files (version 1 has no bills, 2 no goals, 3 no budgets) are still accepted.
  */
 export function parseBackup(text: string): ParseResult {
   if (text.length > MAX_BACKUP_BYTES) return { ok: false, error: 'too-large' }
@@ -152,7 +170,7 @@ export function parseBackup(text: string): ParseResult {
   if (!isObject(data)) return { ok: false, error: 'not-poupa' }
   const file = data
   if (file.app !== 'poupa') return { ok: false, error: 'not-poupa' }
-  if (file.version !== 1 && file.version !== 2 && file.version !== 3) return { ok: false, error: 'version' }
+  if (file.version !== 1 && file.version !== 2 && file.version !== 3 && file.version !== 4) return { ok: false, error: 'version' }
 
   const setup = file.setup
   if (!isObject(setup) || !isCents(setup.income) || !isValidISODate(setup.startDate)) return { ok: false, error: 'setup' }
@@ -184,6 +202,7 @@ export function parseBackup(text: string): ParseResult {
   const payments: BackupPayment[] = []
   const goals: BackupGoal[] = []
   const deposits: BackupDeposit[] = []
+  const budgets: BackupBudget[] = []
   if (file.version >= 2) {
     if (!Array.isArray(file.bills) || file.bills.length > MAX_ITEMS) return { ok: false, error: 'bills' }
     for (const raw of file.bills) {
@@ -199,7 +218,7 @@ export function parseBackup(text: string): ParseResult {
       payments.push(payment)
     }
   }
-  if (file.version === 3) {
+  if (file.version >= 3) {
     if (!Array.isArray(file.goals) || file.goals.length > MAX_ITEMS) return { ok: false, error: 'goals' }
     for (const raw of file.goals) {
       const goal = parseGoal(raw)
@@ -214,12 +233,20 @@ export function parseBackup(text: string): ParseResult {
       deposits.push(deposit)
     }
   }
+  if (file.version === 4) {
+    if (!Array.isArray(file.budgets) || file.budgets.length > MAX_ITEMS) return { ok: false, error: 'budgets' }
+    for (const raw of file.budgets) {
+      const budget = parseBudget(raw)
+      if (!budget || budgets.some((b) => b.id === budget.id || b.category === budget.category)) return { ok: false, error: 'budgets' }
+      budgets.push(budget)
+    }
+  }
 
   return {
     ok: true,
     backup: {
       app: 'poupa',
-      version: 3,
+      version: 4,
       exportedAt: typeof file.exportedAt === 'string' ? file.exportedAt : '',
       setup: { income: setup.income, startDate: setup.startDate },
       transactions,
@@ -227,6 +254,7 @@ export function parseBackup(text: string): ParseResult {
       payments,
       goals,
       deposits,
+      budgets,
     },
   }
 }

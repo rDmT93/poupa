@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { formatEuros, parseEuros } from '../calc/money'
-import { expenseCategories, incomeCategories } from '../data/categories'
+import { incomeCategories, type Category } from '../data/categories'
 import type { Transaction } from '../data/db'
 import { dayOption, recentDays } from '../text/pt'
 import './EditTransaction.css'
@@ -8,6 +8,7 @@ import './EditTransaction.css'
 interface Props {
   transaction: Transaction
   today: string
+  expenseCats: Category[]
   onSave: (changes: Pick<Transaction, 'amount' | 'category' | 'date' | 'note'>) => void
   onDelete: () => void
   onClose: () => void
@@ -16,13 +17,13 @@ interface Props {
 /** "4,00" – the amount as the user would type it (no currency sign or thousands dots). */
 const amountToText = (cents: number) => formatEuros(cents).replace(/[.\s€]|\u00a0/g, '')
 
-export default function EditTransaction({ transaction: t, today, onSave, onDelete, onClose }: Props) {
+export default function EditTransaction({ transaction: t, today, expenseCats, onSave, onDelete, onClose }: Props) {
   const [note, setNote] = useState(t.note ?? '')
   const [amountText, setAmountText] = useState(amountToText(t.amount))
   const [category, setCategory] = useState(t.category ?? '')
   const [date, setDate] = useState(t.date)
 
-  const categories = t.type === 'expense' ? expenseCategories : incomeCategories
+  const categories = t.type === 'expense' ? expenseCats : incomeCategories
   const amount = parseEuros(amountText)
   const days = useMemo(() => {
     const list = recentDays(today, 31)

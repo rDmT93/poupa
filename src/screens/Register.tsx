@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { previewRegistration, type BirdId, type Entry, type MonthBase, type Preview } from '../calc/budget'
 import { pressKey, rawToCents } from '../calc/keypad'
 import { formatEuros } from '../calc/money'
-import { expenseCategories, incomeCategories } from '../data/categories'
+import { incomeCategories, type Category } from '../data/categories'
 import { addBill } from '../data/bills'
 import { addTransaction } from '../data/transactions'
 import BillForm from './BillForm'
@@ -16,6 +16,7 @@ interface Props {
   today: string
   base: MonthBase
   entries: Entry[] // this month's saved transactions
+  expenseCats: Category[]
   onClose: () => void
   onSaved: (kind: 'expense' | 'income' | 'bill') => void
 }
@@ -53,7 +54,7 @@ function impactText(p: Preview, amount: number, date: string) {
   return { warn, headline, detail }
 }
 
-export default function Register({ today, base, entries, onClose, onSaved }: Props) {
+export default function Register({ today, base, entries, expenseCats, onClose, onSaved }: Props) {
   const [mode, setMode] = useState<'expense' | 'income' | 'bill'>('expense')
   const type = mode === 'bill' ? 'expense' : mode // what the money preview below works with
   const [raw, setRaw] = useState('0')
@@ -82,7 +83,7 @@ export default function Register({ today, base, entries, onClose, onSaved }: Pro
     onSaved(type)
   }
 
-  const cats = type === 'expense' ? expenseCategories : incomeCategories
+  const cats = type === 'expense' ? expenseCats : incomeCategories
 
   return (
     <div className="register" role="dialog" aria-modal="true" aria-label="Registar">

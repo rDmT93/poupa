@@ -1,0 +1,24 @@
+.budgets { display: flex; flex-direction: column; gap: 18px; max-width: 520px; margin: 0 auto; }
+.budgets header { position: relative; padding-right: 96px; display: flex; flex-direction: column; gap: 6px; }
+.budgets header img { position: absolute; right: 0; top: -4px; width: 88px; height: 88px; }
+.budgets h1 { font-size: 30px; letter-spacing: -0.02em; }
+.budgets header p { margin: 0; color: var(--text-secondary); line-height: 1.35; }
+.budgets-total { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; }
+.budgets-total strong { font: 700 18px var(--font-heading); }
+.budgets-today { display: inline-flex; align-items: center; gap: 6px; color: var(--text-secondary); font-size: 13px; }
+.budgets-today i { width: 2px; height: 14px; background: var(--wing); }
+.budgets-list { display: flex; flex-direction: column; gap: 10px; }
+.budgets-row { display: flex; flex-direction: column; gap: 8px; width: 100%; padding: 14px 16px; border: 0; border-radius: 16px; background: var(--card); color: var(--wing); font: inherit; text-align: left; cursor: pointer; }
+.budgets-row-top, .budgets-row-bottom { display: flex; justify-content: space-between; gap: 12px; }
+.budgets-row-top { font-weight: 600; }
+.budgets-row-bottom { font-size: 13px; color: var(--text-secondary); }
+.budgets-row-bottom span:last-child { color: var(--cinnamon); font-weight: 600; }
+.budgets-bar { position: relative; display: block; height: 12px; border-radius: 6px; background: var(--button-secondary); }
+.budgets-bar > span { position: absolute; inset: 0 auto 0 0; border-radius: 6px; background: var(--support-good); }
+.budgets-bar.is-fast > span { background: var(--crest); }
+.budgets-bar i { position: absolute; top: -3px; bottom: -3px; width: 2px; margin-left: -1px; background: var(--wing); }
+.budgets-add { min-height: 48px; border: 0; background: transparent; color: var(--cinnamon); font: 600 16px var(--font-body); text-align: left; padding: 0; cursor: pointer; }
+.budgets-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.budgets-chips button { min-height: 44px; padding: 0 14px; border: 0; border-radius: 12px; background: var(--button-secondary); color: var(--wing); font: 500 14px var(--font-body); cursor: pointer; }
+.budgets-hint { margin: 0; padding: 12px 14px; border-radius: 12px; background: var(--sky); }
+.edit-sheet input[readonly] { background: var(--button-secondary); }

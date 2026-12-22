@@ -7,7 +7,7 @@ import { groupByDay } from '../calc/groups'
 import { formatEuros } from '../calc/money'
 import { birdImages } from '../birds'
 import stork from '../birds/stork.svg'
-import { expenseCategories, incomeCategories } from '../data/categories'
+import { incomeCategories, type Category } from '../data/categories'
 import type { Transaction } from '../data/db'
 import { allTransactions, deleteTransaction, restoreTransaction, updateTransaction } from '../data/transactions'
 import { dayGroupLabel } from '../text/pt'
@@ -21,6 +21,7 @@ interface Props {
   startDate: string
   bills: Bill[]
   payments: Payment[]
+  expenseCats: Category[]
 }
 
 type Kind = 'expense' | 'bills' | 'income'
@@ -30,10 +31,8 @@ const tabs: { kind: Kind; label: string }[] = [
   { kind: 'income', label: 'Entradas' },
 ]
 
-const categoryLabel = (t: Transaction) =>
-  [...expenseCategories, ...incomeCategories].find((c) => c.id === t.category)?.label
-
-export default function Movements({ today, base, entries, startDate, bills, payments }: Props) {
+export default function Movements({ today, base, entries, startDate, bills, payments, expenseCats }: Props) {
+  const categoryLabel = (t: Transaction) => [...expenseCats, ...incomeCategories].find((c) => c.id === t.category)?.label
   const [kind, setKind] = useState<Kind>('expense')
   const [editing, setEditing] = useState<Transaction | null>(null)
   const [deleted, setDeleted] = useState<Transaction | null>(null) // last deleted, for "Anular"
@@ -135,6 +134,7 @@ export default function Movements({ today, base, entries, startDate, bills, paym
 
       {editing && (
         <EditTransaction
+          expenseCats={expenseCats}
           transaction={editing}
           today={today}
           onClose={() => setEditing(null)}
