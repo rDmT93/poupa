@@ -14,6 +14,8 @@ export interface MonthBase {
   income: number
   fixedBills: number
   goals: number
+  /** what the previous month left over (+) or overspent (−) */
+  carriedOver?: number
 }
 
 export type BirdId = 'hoopoe' | 'sparrow' | 'kingfisher' | 'magpie' | 'hen'
@@ -32,7 +34,7 @@ export function monthMoneyFor(base: MonthBase, entries: Entry[]): number {
   const salaries = incomes.filter((e) => e.category === 'salary')
   const others = incomes.filter((e) => e.category !== 'salary')
   const income = salaries.length > 0 ? sum(salaries) : base.income
-  return income + sum(others) - base.fixedBills - base.goals
+  return income + sum(others) - base.fixedBills - base.goals + (base.carriedOver ?? 0)
 }
 
 export const spentBefore = (entries: Entry[], date: string) =>

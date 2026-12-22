@@ -6,13 +6,16 @@ import { monthOf, todayISO } from './calc/dates'
 import { dueItems, fixedBillsTotal } from './calc/bills'
 import { expenseCategoriesFor } from './calc/budgets'
 import { goalsReserve } from './calc/goals'
+import { carriedInto, pendingMonths, shiftMonth, summariseMonth } from './calc/monthEnd'
 import type { Entry } from './calc/budget'
+import { closeMonth } from './data/closings'
 import { db } from './data/db'
 import { readSetup, saveSetup, type Setup } from './data/settings'
 import { transactionsOfMonth } from './data/transactions'
 import Budgets from './screens/Budgets'
 import FixedBills from './screens/FixedBills'
 import Goals from './screens/Goals'
+import MonthEnd from './screens/MonthEnd'
 import Movements from './screens/Movements'
 import Register from './screens/Register'
 import Settings from './screens/Settings'
@@ -58,6 +61,11 @@ export default function App() {
   const goals = useLiveQuery(() => db.goals.toArray(), []) ?? []
   const deposits = useLiveQuery(() => db.deposits.toArray(), []) ?? []
   const budgets = useLiveQuery(() => db.budgets.toArray(), []) ?? []
+  const closingsLoaded = useLiveQuery(() => db.closings.toArray(), [])
+  const closings = closingsLoaded ?? []
+  // the oldest month that ended and still has to be closed
+  const pending = setup && closingsLoaded ? (pendingMonths(setup.startDate, today, closingsLoaded)[0] ?? null) : null
+  const pendingEntries = useLiveQuery(async () => (pending ? transactionsOfMonth(`${pending}-01`) : null), [pending])
 
   useEffect(() => {
     playStartupSound()
@@ -87,7 +95,34 @@ export default function App() {
     )
   }
 
-  const base = { income: setup.income, fixedBills: fixedBillsTotal(bills, payments, monthOf(today)), goals: goalsReserve(goals, deposits, monthOf(today)) }
+  const baseFor = (month: string, carry: number) => ({
+    income: setup.income,
+    fixedBills: fixedBillsTotal(bills, payments, month),
+    goals: goalsReserve(goals, deposits, month),
+    carriedOver: carry,
+  })
+  const base = baseFor(monthOf(today), carriedInto(monthOf(today), closings))
+
+  if (pending && pendingEntries) {
+    const summary = summariseMonth({
+      base: baseFor(pending, carriedInto(pending, closings)),
+      entries: pendingEntries,
+      month: pending,
+      startDate: setup.startDate,
+    })
+    return (
+      <MonthEnd
+        key={pending}
+        month={pending}
+        summary={summary}
+        goals={goals}
+        nextBase={baseFor(shiftMonth(pending, 1), 0)}
+        onConfirm={closeMonth}
+      />
+    )
+  }
+  if (pending) return null // still loading that month's transactions
+
   const expenseCats = expenseCategoriesFor(budgets)
   const upcoming = dueItems(bills, payments, today).filter((i) => !i.payment).slice(0, 2)
 

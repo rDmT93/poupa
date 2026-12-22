@@ -92,6 +92,7 @@ export const backupErrors: Record<BackupError, string> = {
   goals: 'A cópia está danificada (há objetivos com dados errados).',
   deposits: 'A cópia está danificada (há valores guardados com dados errados).',
   budgets: 'A cópia está danificada (há orçamentos com dados errados).',
+  closings: 'A cópia está danificada (há fins de mês com dados errados).',
 }
 
 /** "22 dez 2026" */
