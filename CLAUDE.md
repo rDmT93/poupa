@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Estado do projeto
 
-Poupa é uma PWA de orçamento pessoal que responde a "Quanto posso gastar hoje?" (esse valor chama-se **folga**). Estado a 22 dez 2026: **projeto base criado, ainda sem funcionalidades** (só a casca de navegação e o módulo de cálculo da folga). O Ricardo autorizou a construção em 22 dez 2026. Cada ecrã novo deve seguir os mocks.
+Poupa é uma PWA de orçamento pessoal que responde a "Quanto posso gastar hoje?" (esse valor chama-se **folga**). Estado a 22 dez 2026: **passo 1 feito: ecrã Começar (rendimento) e armazenamento local; o resto da casca está vazio**. O Ricardo autorizou a construção em 22 dez 2026. Cada ecrã novo deve seguir os mocks.
 
 Língua da app e da conversa: português de Portugal.
 
@@ -15,17 +15,19 @@ npm run dev        # servidor de desenvolvimento
 npm run build      # tsc -b + vite build (gera também o service worker)
 npm run lint       # oxlint
 npm test           # vitest run
-npx vitest run src/calculo/folga.test.ts -t "22 de dezembro"   # um só teste
+npx vitest run src/calc/allowance.test.ts -t "22 December"   # um só teste
 ```
 
 ## Stack e arquitetura
 
-Vite + React + TypeScript; PWA com vite-plugin-pwa (config e manifest em `vite.config.ts`); dados locais no aparelho com Dexie/IndexedDB (instalado, ainda não usado); CSS simples com variáveis (tokens em `src/index.css`); letras via `@fontsource-variable` (offline).
+**Convenção: o código (nomes, comentários, testes, mensagens de commit) é em inglês; só o texto visível na app é em português de Portugal.** "Folga" = `allowance`.
+
+Vite + React + TypeScript; PWA com vite-plugin-pwa (config e manifest em `vite.config.ts`); dados locais no aparelho com Dexie/IndexedDB (tabelas `transactions` e `settings` em `src/data/`); CSS simples com variáveis (tokens em `src/index.css`); letras via `@fontsource-variable` (offline).
 
 - Sem servidor, sem conta e sem sincronização. Telemóvel e computador têm dados separados; a passagem entre aparelhos será por exportar/importar um ficheiro de cópia de segurança (decisão de 22 dez 2026, a reavaliar mais tarde).
-- Regras de cálculo ficam em TypeScript puro em `src/calculo/`, com testes que usam os exemplos numéricos abaixo. Valores monetários em **cêntimos inteiros**.
-- `src/App.tsx`: casca com barra de separadores em baixo (telemóvel) e menu lateral (≥900 px).
-- `src/aves/`: SVGs das aves e da marca; `public/icone.svg`: ícone da PWA (falta PNG 192/512 e apple-touch-icon).
+- Regras de cálculo ficam em TypeScript puro em `src/calc/` (`allowance`, `money`, `dates`), com testes que usam os exemplos numéricos abaixo. Valores monetários em **cêntimos inteiros**.
+- `src/App.tsx`: se ainda não há `Setup` mostra `screens/Start`; senão a casca com barra de separadores em baixo (telemóvel) e menu lateral (≥900 px). Um ficheiro por ecrã em `src/screens/`.
+- `src/birds/`: SVGs das aves (`hoopoe`=poupa, `sparrow`=pardal, `kingfisher`=guarda-rios, `magpie`=pega-rabuda, `stork`=cegonha, `hen`=galinha, `owl`=mocho, `bee-eater`=abelharuco, `jay`=gaio, `eagle`=águia), `logo.svg` e `icon-dark.svg`; `public/icon.svg`: ícone da PWA (falta PNG 192/512 e apple-touch-icon).
 
 ## Conteúdo da pasta
 

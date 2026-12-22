@@ -1,18 +1,18 @@
 :root {
-  --crista: #F0975A;
-  --asa: #241A17;
-  --barra: #FFFFFF;
-  --penugem: #FFF8F2;
-  --ceu: #D9E8EC;
-  --canela: #9A4316;
-  --apoio-bem: #3B7C8C;
-  --apoio-sobrou: #35717F;
-  --texto-secundario: #6B5A52;
-  --botao-secundario: #F3E4D9;
-  --acima-folga: #F7B27F;
+  --crest: #F0975A;
+  --wing: #241A17;
+  --card: #FFFFFF;
+  --plumage: #FFF8F2;
+  --sky: #D9E8EC;
+  --cinnamon: #9A4316;
+  --support-good: #3B7C8C;
+  --support-surplus: #35717F;
+  --text-secondary: #6B5A52;
+  --button-secondary: #F3E4D9;
+  --above-allowance: #F7B27F;
 
-  --fonte-titulos: 'Bricolage Grotesque Variable', sans-serif;
-  --fonte-texto: 'Instrument Sans Variable', sans-serif;
+  --font-heading: 'Bricolage Grotesque Variable', sans-serif;
+  --font-body: 'Instrument Sans Variable', sans-serif;
 }
 
 * { box-sizing: border-box; }
@@ -21,13 +21,13 @@ html, body, #root { height: 100%; }
 
 body {
   margin: 0;
-  background: var(--penugem);
-  color: var(--asa);
-  font-family: var(--fonte-texto);
+  background: var(--plumage);
+  color: var(--wing);
+  font-family: var(--font-body);
 }
 
 h1, h2, h3 {
-  font-family: var(--fonte-titulos);
+  font-family: var(--font-heading);
   font-weight: 700;
   margin: 0;
 }

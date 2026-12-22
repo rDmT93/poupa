@@ -1,0 +1,30 @@
+import Dexie, { type EntityTable } from 'dexie'
+
+export interface Transaction {
+  id?: number
+  type: 'expense' | 'income'
+  amount: number // cents, always positive
+  date: string // YYYY-MM-DD
+  category?: string
+  note?: string
+}
+
+export interface Setting {
+  key: string
+  value: unknown
+}
+
+class PoupaDB extends Dexie {
+  transactions!: EntityTable<Transaction, 'id'>
+  settings!: EntityTable<Setting, 'key'>
+
+  constructor() {
+    super('poupa')
+    this.version(1).stores({
+      transactions: '++id, date, type',
+      settings: 'key',
+    })
+  }
+}
+
+export const db = new PoupaDB()

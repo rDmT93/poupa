@@ -9,7 +9,7 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['icone.svg'],
+      includeAssets: ['icon.svg'],
       manifest: {
         name: 'Poupa',
         short_name: 'Poupa',
@@ -19,7 +19,7 @@ export default defineConfig({
         background_color: '#FFF8F2',
         theme_color: '#FFF8F2',
         icons: [
-          { src: 'icone.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any' },
+          { src: 'icon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any' },
         ],
       },
     }),
