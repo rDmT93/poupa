@@ -8,6 +8,7 @@ import { readSetup, saveSetup, type Setup } from './data/settings'
 import { transactionsOfMonth } from './data/transactions'
 import Movements from './screens/Movements'
 import Register from './screens/Register'
+import Settings from './screens/Settings'
 import Start from './screens/Start'
 import Today from './screens/Today'
 
@@ -40,6 +41,7 @@ export default function App() {
   // undefined = loading; null = the user has not started yet
   const [setup, setSetup] = useState<Setup | null | undefined>(undefined)
   const [registering, setRegistering] = useState(false)
+  const [settingsOpen, setSettingsOpen] = useState(false)
   const [toast, setToast] = useState<string | null>(null)
   const today = useToday()
   // this month's transactions; the query re-runs by itself whenever the data changes
@@ -79,7 +81,7 @@ export default function App() {
     <div className="shell">
       <main>
         {tab === 'today' ? (
-          <Today today={today} base={base} entries={entries} startDate={setup.startDate} />
+          <Today today={today} base={base} entries={entries} startDate={setup.startDate} onOpenSettings={() => setSettingsOpen(true)} />
         ) : tab === 'movements' ? (
           <Movements today={today} base={base} entries={entries} startDate={setup.startDate} />
         ) : (
@@ -101,6 +103,20 @@ export default function App() {
             setRegistering(false)
             setToast(type === 'expense' ? 'Despesa guardada' : 'Entrada guardada')
           }}
+        />
+      )}
+      {settingsOpen && (
+        <Settings
+          today={today}
+          income={setup.income}
+          onSaveIncome={async (income) => {
+            const updated = { ...setup, income }
+            await saveSetup(updated)
+            setSetup(updated)
+          }}
+          onRestored={async () => setSetup(await readSetup())}
+          onClose={() => setSettingsOpen(false)}
+          notify={setToast}
         />
       )}
       {toast && <div className="toast" role="status">{toast}</div>}

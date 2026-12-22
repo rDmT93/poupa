@@ -76,3 +76,19 @@ export function dayGroupLabel(iso: string, today: string): string {
   const sameMonth = iso.slice(0, 7) === today.slice(0, 7)
   return `${weekdaysLong[weekdayOf(iso)]}, ${dayOfMonth(iso)}${sameMonth ? '' : ' ' + monthsShort[monthIndexOf(iso)]}`
 }
+
+import type { BackupError } from '../calc/backup'
+
+export const backupErrors: Record<BackupError, string> = {
+  'too-large': 'O ficheiro é grande demais para ser uma cópia da Poupa.',
+  'not-json': 'Este ficheiro não parece uma cópia da Poupa.',
+  'not-poupa': 'Este ficheiro não é uma cópia da Poupa.',
+  version: 'Esta cópia vem de uma versão que a app ainda não percebe.',
+  setup: 'A cópia está danificada (faltam ou estão errados os dados de arranque).',
+  transactions: 'A cópia está danificada (há movimentos com dados errados).',
+}
+
+/** "22 dez 2026" */
+export function fullDay(iso: string): string {
+  return `${shortDay(iso)} ${yearOf(iso)}`
+}

@@ -1,0 +1,148 @@
+import { useEffect, useRef, useState } from 'react'
+import { backupFileName, parseBackup, type Backup } from '../calc/backup'
+import { formatEuros, parseEuros } from '../calc/money'
+import { createBackup, markBackupDone, readLastBackup, restoreBackup } from '../data/backup'
+import { db } from '../data/db'
+import { backupErrors, fullDay } from '../text/pt'
+import './Settings.css'
+
+interface Props {
+  today: string
+  income: number
+  onSaveIncome: (income: number) => Promise<void>
+  onRestored: () => Promise<void>
+  onClose: () => void
+  notify: (message: string) => void
+}
+
+function download(fileName: string, text: string) {
+  const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }))
+  const link = document.createElement('a')
+  link.href = url
+  link.download = fileName
+  document.body.appendChild(link)
+  link.click()
+  link.remove()
+  URL.revokeObjectURL(url)
+}
+
+export default function Settings({ today, income, onSaveIncome, onRestored, onClose, notify }: Props) {
+  const [incomeText, setIncomeText] = useState(formatEuros(income).replace(/[.€\s]|\u00a0/g, ''))
+  const [lastBackup, setLastBackup] = useState<string | null>(null)
+  const [incoming, setIncoming] = useState<Backup | null>(null) // a valid file waiting for confirmation
+  const [problem, setProblem] = useState<string | null>(null)
+  const [currentCount, setCurrentCount] = useState(0)
+  const fileInput = useRef<HTMLInputElement>(null)
+
+  const newIncome = parseEuros(incomeText)
+
+  useEffect(() => {
+    readLastBackup().then(setLastBackup)
+    db.transactions.count().then(setCurrentCount)
+  }, [])
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [onClose])
+
+  async function exportBackup() {
+    const backup = await createBackup()
+    download(backupFileName(today), JSON.stringify(backup, null, 2))
+    await markBackupDone(today)
+    setLastBackup(today)
+    notify('Cópia guardada')
+  }
+
+  async function chooseFile(file: File | undefined) {
+    setProblem(null)
+    setIncoming(null)
+    if (!file) return
+    const result = parseBackup(await file.text())
+    if (result.ok) setIncoming(result.backup)
+    else setProblem(backupErrors[result.error])
+    if (fileInput.current) fileInput.current.value = '' // allow choosing the same file again
+  }
+
+  async function confirmRestore() {
+    if (!incoming) return
+    await restoreBackup(incoming)
+    await onRestored()
+    notify('Cópia reposta')
+    onClose()
+  }
+
+  return (
+    <div className="settings" role="dialog" aria-modal="true" aria-label="Definições">
+      <div className="settings-top">
+        <h1>Definições</h1>
+        <button type="button" onClick={onClose}>Fechar</button>
+      </div>
+
+      <section>
+        <h2>Rendimento</h2>
+        <label htmlFor="settings-income">Quanto recebes por mês</label>
+        <div className="settings-field">
+          <input id="settings-income" inputMode="decimal" value={incomeText} onChange={(e) => setIncomeText(e.target.value)} />
+          <span>€</span>
+        </div>
+        <button
+          type="button"
+          className="settings-primary"
+          disabled={newIncome === null || newIncome <= 0 || newIncome === income}
+          onClick={async () => {
+            if (newIncome === null || newIncome <= 0) return
+            await onSaveIncome(newIncome)
+            notify('Rendimento guardado')
+          }}
+        >
+          Guardar rendimento
+        </button>
+      </section>
+
+      <section>
+        <h2>Cópia de segurança</h2>
+        <p>
+          Os teus dados ficam só neste aparelho. Guarda uma cópia num ficheiro para os recuperares ou para os
+          passares para outro aparelho.
+        </p>
+        <p className="settings-last">
+          {lastBackup ? `Última cópia: ${fullDay(lastBackup)}.` : 'Ainda não fizeste nenhuma cópia.'}
+        </p>
+        <button type="button" className="settings-primary" onClick={exportBackup}>Exportar cópia</button>
+        <button type="button" className="settings-secondary" onClick={() => fileInput.current?.click()}>
+          Importar cópia
+        </button>
+        <input
+          ref={fileInput}
+          type="file"
+          accept="application/json,.json"
+          hidden
+          aria-label="Ficheiro da cópia"
+          onChange={(e) => void chooseFile(e.target.files?.[0])}
+        />
+
+        <div aria-live="polite">
+          {problem && <p className="settings-problem">{problem}</p>}
+          {incoming && (
+            <div className="settings-confirm">
+              <p>
+                <strong>Cópia encontrada:</strong>{' '}
+                {incoming.transactions.length === 1 ? '1 movimento' : `${incoming.transactions.length} movimentos`},
+                rendimento de {formatEuros(incoming.setup.income)}
+                {incoming.exportedAt ? `, feita a ${fullDay(incoming.exportedAt.slice(0, 10))}` : ''}.
+              </p>
+              <p>
+                Isto <strong>substitui todos os dados que tens agora</strong> ({currentCount === 1 ? '1 movimento' : `${currentCount} movimentos`}).
+                Se quiseres guardá-los, exporta uma cópia primeiro.
+              </p>
+              <button type="button" className="settings-danger" onClick={confirmRestore}>Substituir os meus dados</button>
+              <button type="button" className="settings-secondary" onClick={() => setIncoming(null)}>Cancelar</button>
+            </div>
+          )}
+        </div>
+      </section>
+    </div>
+  )
+}

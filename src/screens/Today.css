@@ -1,5 +1,6 @@
 .today { display: flex; flex-direction: column; gap: 14px; max-width: 520px; margin: 0 auto; }
-.today-head { display: flex; justify-content: space-between; align-items: center; }
+.today-head { display: flex; align-items: center; gap: 8px; }
+.today-head .today-date { margin-left: auto; }
 .today-brand { display: flex; align-items: center; gap: 8px; font-family: var(--font-heading); font-weight: 700; font-size: 24px; letter-spacing: -0.02em; }
 .today-brand img { border-radius: 8px; }
 .today-date { color: var(--text-secondary); }
@@ -25,3 +26,4 @@
 .today-legend { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px 12px; font-size: 13px; color: var(--text-secondary); }
 .today-legend span { display: flex; align-items: center; gap: 8px; }
 .today-legend img { width: 26px; height: 26px; }
+.today-settings { width: 44px; height: 44px; margin: -6px -10px -6px 0; border: 0; background: transparent; color: var(--text-secondary); display: flex; align-items: center; justify-content: center; cursor: pointer; }
