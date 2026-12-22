@@ -1,9 +1,10 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { backupFileName, parseBackup, type Backup } from '../calc/backup'
 import { formatEuros, parseEuros } from '../calc/money'
 import { createBackup, markBackupDone, readLastBackup, resetAllData, restoreBackup } from '../data/backup'
 import { db } from '../data/db'
 import { readStartupSound, saveStartupSound } from '../data/settings'
+import { getSimulation, setSimulationEnabled, subscribeSimulation } from '../data/simulation'
 import { backupErrors, fullDay } from '../text/pt'
 import './Settings.css'
 
@@ -45,6 +46,7 @@ export default function Settings({ today, income, onSaveIncome, onRestored, onRe
   const [current, setCurrent] = useState({ transactions: 0, bills: 0, goals: 0, budgets: 0 })
   const [confirmReset, setConfirmReset] = useState(false)
   const [sound, setSound] = useState(true)
+  const simulation = useSyncExternalStore(subscribeSimulation, getSimulation)
   const fileInput = useRef<HTMLInputElement>(null)
 
   const newIncome = parseEuros(incomeText)
@@ -141,6 +143,25 @@ export default function Settings({ today, income, onSaveIncome, onRestored, onRe
           (xeno-canto), licença{' '}
           <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-NC-SA 4.0</a>.
           Foi cortada, limpa de ruído e ajustada para esta app.
+        </p>
+      </section>
+
+      <section>
+        <h2>Simulação do tempo</h2>
+        <button
+          type="button"
+          role="switch"
+          aria-checked={simulation.enabled}
+          className="settings-switch"
+          onClick={() => void setSimulationEnabled(!simulation.enabled)}
+        >
+          <span>Avançar no tempo para testar</span>
+          <span className="settings-switch-state">{simulation.enabled ? 'Ligado' : 'Desligado'}</span>
+        </button>
+        <p>
+          Com isto ligado aparece, no topo de cada ecrã, um botão para avançar um dia de cada vez e ver como a app se
+          comporta (folga, calendário, contas a chegar, fim do mês). Os movimentos que registares ficam com a data
+          simulada. Ao desligar, a app volta ao dia real.
         </p>
       </section>
 

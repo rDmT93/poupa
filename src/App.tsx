@@ -1,17 +1,19 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useSyncExternalStore } from 'react'
 import './App.css'
 import { playStartupSound } from './audio/startup-sound'
 import { monthOf, todayISO } from './calc/dates'
 import { dueItems, fixedBillsTotal } from './calc/bills'
 import { expenseCategoriesFor } from './calc/budgets'
-import { goalsReserve } from './calc/goals'
+import { depositDate, goalsReserve } from './calc/goals'
 import { carriedInto, pendingMonths, shiftMonth, summariseMonth } from './calc/monthEnd'
 import type { Entry } from './calc/budget'
 import { closeMonth } from './data/closings'
 import { db } from './data/db'
+import { advanceDays, getSimulation, loadSimulation, resetSimulation, subscribeSimulation } from './data/simulation'
 import { readSetup, saveSetup, type Setup } from './data/settings'
 import { transactionsOfMonth } from './data/transactions'
+import { longDate } from './text/pt'
 import Birds from './screens/Birds'
 import Budgets from './screens/Budgets'
 import FixedBills from './screens/FixedBills'
@@ -39,9 +41,12 @@ function useToday(): string {
     const refresh = () => setToday(todayISO())
     document.addEventListener('visibilitychange', refresh)
     const timer = setInterval(refresh, 60_000)
+    const unsubscribe = subscribeSimulation(refresh) // the simulated day changed
+    void loadSimulation()
     return () => {
       document.removeEventListener('visibilitychange', refresh)
       clearInterval(timer)
+      unsubscribe()
     }
   }, [])
   return today
@@ -56,6 +61,7 @@ export default function App() {
   const [birdsOpen, setBirdsOpen] = useState(false)
   const [toast, setToast] = useState<string | null>(null)
   const today = useToday()
+  const simulation = useSyncExternalStore(subscribeSimulation, getSimulation)
   // this month's transactions; the query re-runs by itself whenever the data changes
   const entries: Entry[] = useLiveQuery(() => transactionsOfMonth(today), [today]) ?? []
   const bills = useLiveQuery(() => db.bills.toArray(), []) ?? []
@@ -63,6 +69,12 @@ export default function App() {
   const goals = useLiveQuery(() => db.goals.toArray(), []) ?? []
   const deposits = useLiveQuery(() => db.deposits.toArray(), []) ?? []
   const budgets = useLiveQuery(() => db.budgets.toArray(), []) ?? []
+  // the oldest day with any record, so the calendar of Hoje knows how far back it can go
+  const firstRecord = useLiveQuery(async () => {
+    const [tx] = await db.transactions.orderBy('date').limit(1).toArray()
+    const paid = (await db.payments.toArray()).map((p) => p.paidOn)
+    return [tx?.date, ...paid].filter((d): d is string => !!d).sort()[0] ?? null
+  }, [])
   const closingsLoaded = useLiveQuery(() => db.closings.toArray(), [])
   const closings = closingsLoaded ?? []
   // the oldest month that ended and still has to be closed
@@ -131,8 +143,20 @@ export default function App() {
   return (
     <div className="shell">
       <main>
+        {simulation.enabled && (
+          <div className="sim-bar" role="group" aria-label="Simulação do tempo">
+            <span>
+              Simulação: <strong>{longDate(today)}</strong>
+              {simulation.days > 0 && ` (+${simulation.days} ${simulation.days === 1 ? 'dia' : 'dias'})`}
+            </span>
+            <button type="button" onClick={() => void advanceDays(1)}>Avançar um dia</button>
+            {simulation.days > 0 && <button type="button" onClick={() => void resetSimulation()}>Dia real</button>}
+          </div>
+        )}
         {tab === 'today' ? (
           <Today today={today} base={base} entries={entries} startDate={setup.startDate} onOpenSettings={() => setSettingsOpen(true)}
+            baseFor={(month) => baseFor(month, carriedInto(month, closings))}
+            earliestMonth={monthOf([setup.startDate, firstRecord, ...deposits.map(depositDate)].filter((d): d is string => !!d).sort()[0])}
             upcoming={upcoming}
             onOpenBills={() => setTab('fixed-bills')}
             onOpenBirds={() => setBirdsOpen(true)}
@@ -182,6 +206,7 @@ export default function App() {
             setSettingsOpen(false)
             setTab('today')
             setSetup(null)
+            void loadSimulation() // the wipe also cleared the saved simulation
           }}
           onClose={() => setSettingsOpen(false)}
           notify={setToast}

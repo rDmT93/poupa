@@ -14,3 +14,7 @@
 .add-button { position: fixed; right: 20px; bottom: calc(72px + env(safe-area-inset-bottom)); width: 56px; height: 56px; border: 0; border-radius: 50%; background: var(--crest); color: var(--wing); display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 14px rgba(36, 26, 23, 0.25); cursor: pointer; z-index: 10; }
 .toast { position: fixed; left: 50%; top: calc(16px + env(safe-area-inset-top)); transform: translateX(-50%); background: var(--wing); color: #fff; padding: 12px 18px; border-radius: 12px; font-weight: 500; z-index: 30; }
 @media (min-width: 900px) { .add-button { right: 32px; bottom: 32px; } }
+
+.sim-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; max-width: 520px; margin: -8px auto 14px; padding: 8px 12px; border-radius: 12px; background: var(--sky); font-size: 13px; }
+.sim-bar span { flex: 1 1 180px; }
+.sim-bar button { min-height: 36px; padding: 0 12px; border: 0; border-radius: 10px; background: var(--card); color: var(--wing); font: 600 13px var(--font-body); cursor: pointer; }

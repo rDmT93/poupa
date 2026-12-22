@@ -1,7 +1,10 @@
+import { useLiveQuery } from 'dexie-react-hooks'
 import { useMemo, useState } from 'react'
 import type { DueItem } from '../calc/bills'
 import { calendarDays, SPARROW_SHARE, sparrowLimit, type Entry, type MonthBase } from '../calc/budget'
-import { dayOfMonth, daysInMonth, daysOfMonth, weekdayOf } from '../calc/dates'
+import { dayOfMonth, daysInMonth, daysOfMonth, monthOf, weekdayOf } from '../calc/dates'
+import { shiftMonth } from '../calc/monthEnd'
+import { transactionsOfMonth } from '../data/transactions'
 import { formatEuros, formatEurosShort } from '../calc/money'
 import { todaySummary } from '../calc/budget'
 import { birdImages } from '../birds'
@@ -13,6 +16,8 @@ interface Props {
   base: MonthBase
   entries: Entry[] // this month's transactions
   startDate: string
+  baseFor: (month: string) => MonthBase // the month's money, for the calendar of past months
+  earliestMonth: string // the oldest month with records: the calendar does not go further back
   onOpenSettings: () => void
   upcoming: DueItem[] // unpaid bills due soonest
   onOpenBills: () => void
@@ -39,11 +44,30 @@ function dayTone(spent: number, allowance: number): string {
   return orange(OVER_START + (1 - OVER_START) * Math.min(1, (spent - limit) / (limit || 1)))
 }
 
-export default function Today({ today, base, entries, startDate, onOpenSettings, upcoming, onOpenBills, onOpenBirds }: Props) {
-  const [picked, setPicked] = useState(today)
+export default function Today({ today, base, entries, startDate, baseFor, earliestMonth, onOpenSettings, upcoming, onOpenBills, onOpenBirds }: Props) {
+  // the chosen day; when today changes (a new day, or the simulated day moving) today is selected again
+  const [choice, setChoice] = useState({ forToday: today, iso: today })
+  const picked = choice.forToday === today ? choice.iso : today
+  const setPicked = (iso: string) => setChoice({ forToday: today, iso })
   const summary = todaySummary(base, entries, today)
-  const days = useMemo(() => daysOfMonth(today), [today])
-  const calendar = calendarDays({ base, entries, today, startDate, days })
+  // the calendar can show earlier months, back to where there are records
+  const currentMonth = monthOf(today)
+  const [viewing, setViewing] = useState({ forMonth: currentMonth, month: currentMonth })
+  const viewMonth = viewing.forMonth === currentMonth && viewing.month >= earliestMonth ? viewing.month : currentMonth
+  const viewingPast = viewMonth !== currentMonth
+  const pastEntries = useLiveQuery(() => (viewingPast ? transactionsOfMonth(`${viewMonth}-01`) : []), [viewMonth, viewingPast])
+  const goToMonth = (month: string) => {
+    setViewing({ forMonth: currentMonth, month })
+    setChoice({ forToday: today, iso: month === currentMonth ? today : `${month}-01` })
+  }
+  const days = useMemo(() => daysOfMonth(`${viewMonth}-01`), [viewMonth])
+  const calendar = calendarDays({
+    base: viewingPast ? baseFor(viewMonth) : base,
+    entries: viewingPast ? (pastEntries ?? []) : entries,
+    today,
+    startDate,
+    days,
+  })
   const lastDay = daysInMonth(today)
   const leadingBlanks = (weekdayOf(days[0]) + 6) % 7 // Monday-first grid
 
@@ -55,7 +79,7 @@ export default function Today({ today, base, entries, startDate, onOpenSettings,
     d.state === 'future'
       ? `${weekdayAndNumber(d.iso)}: ${formatEuros(d.allowance)} previstos`
       : d.state === 'untracked'
-        ? `${weekdayAndNumber(d.iso)}: antes de começares`
+        ? `${weekdayAndNumber(d.iso)}: ${d.spent > 0 ? `${formatEuros(d.spent)}, ` : ''}antes de começares`
         : `${weekdayAndNumber(d.iso)}: ${formatEuros(d.spent)}`
 
   const legendText: Record<(typeof legend)[number], string> = {
@@ -98,7 +122,25 @@ export default function Today({ today, base, entries, startDate, onOpenSettings,
 
       <section className="today-calendar">
         <div className="today-calendar-head">
-          <h2>{monthTitle(today)}</h2>
+          <h2 className="today-month">
+            <button
+              type="button"
+              aria-label="Mês anterior"
+              disabled={viewMonth <= earliestMonth}
+              onClick={() => goToMonth(shiftMonth(viewMonth, -1))}
+            >
+              ‹
+            </button>
+            <span>{monthTitle(`${viewMonth}-01`)}{viewMonth.slice(0, 4) !== currentMonth.slice(0, 4) ? ` ${viewMonth.slice(0, 4)}` : ''}</span>
+            <button
+              type="button"
+              aria-label="Mês seguinte"
+              disabled={!viewingPast}
+              onClick={() => goToMonth(shiftMonth(viewMonth, 1))}
+            >
+              ›
+            </button>
+          </h2>
           <span aria-live="polite">{caption(selected)}</span>
         </div>
         <div className="today-grid today-weekdays" aria-hidden="true">

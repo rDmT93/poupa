@@ -6,8 +6,17 @@ export function toISO(d: Date): string {
   return `${d.getFullYear()}-${month}-${day}`
 }
 
+let shiftDays = 0
+
+/** Moves "today" forward by this many days (the time simulation); 0 is the real day. */
+export function setTimeShift(days: number): void {
+  shiftDays = days
+}
+
 export function todayISO(): string {
-  return toISO(new Date())
+  const d = new Date()
+  d.setDate(d.getDate() + shiftDays)
+  return toISO(d)
 }
 
 /** Days left in the month, counting the given day itself. */

@@ -33,3 +33,7 @@
 .today-bills-list { background: var(--card); border-radius: 14px; padding: 2px 16px; }
 .today-bills-list > div { display: flex; justify-content: space-between; align-items: center; min-height: 36px; }
 .today-birds-link { min-height: 44px; padding: 0; border: 0; background: transparent; color: var(--cinnamon); font: 500 15px var(--font-body); text-align: left; cursor: pointer; }
+.today-month { display: flex; align-items: center; gap: 2px; margin-left: -10px; }
+.today-month button { width: 40px; height: 40px; border: 0; border-radius: 50%; background: transparent; color: var(--cinnamon); font: 700 26px/1 var(--font-body); cursor: pointer; }
+.today-month button:disabled { color: var(--text-secondary); opacity: 0.35; cursor: default; }
+.today-month span { min-width: 3ch; }
