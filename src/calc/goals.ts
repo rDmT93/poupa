@@ -32,7 +32,11 @@ export interface Deposit {
   month: string // YYYY-MM
   amount: number // cents put in (0 for a skipped month)
   kind?: DepositKind
+  date?: string // YYYY-MM-DD the entry was made; older records only have the month
 }
+
+/** The day a deposit shows under in the movements list (older records, with no day, fall on the 1st). */
+export const depositDate = (d: Deposit): string => d.date ?? `${d.month}-01`
 
 export const depositKind = (d: Deposit): DepositKind => d.kind ?? 'monthly'
 

@@ -73,6 +73,7 @@ Mostra também quantos dias teve cada ave ("4 dias sem gastos").
 | Abelharuco | poupar para um plano (viagem) | chega de África com o bom tempo |
 | Gaio | fundo de emergência | enterra bolotas para o inverno |
 | Águia | investimento | vê longe e sobe com as correntes |
+| Andorinha | movimentos | vai e vem, sempre em movimento (acrescentada a 22 dez 2026, desenhada na app) |
 
 - Calendário nos mocks: 0 € poupa; até 12 € pardal; até à folga guarda-rios; acima pega-rabuda.
 - Ao registar uma despesa, a ave muda enquanto se escreve, a contar com o que já se gastou nesse dia. Com 0 € escrito aparece a poupa. Nas entradas aparece a galinha.

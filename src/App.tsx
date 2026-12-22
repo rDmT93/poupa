@@ -138,7 +138,7 @@ export default function App() {
             onOpenBirds={() => setBirdsOpen(true)}
           />
         ) : tab === 'movements' ? (
-          <Movements today={today} base={base} entries={entries} startDate={setup.startDate} bills={bills} payments={payments} expenseCats={expenseCats} />
+          <Movements today={today} base={base} entries={entries} startDate={setup.startDate} bills={bills} payments={payments} goals={goals} deposits={deposits} expenseCats={expenseCats} />
         ) : tab === 'fixed-bills' ? (
           <FixedBills today={today} bills={bills} payments={payments} notify={setToast} />
         ) : tab === 'budgets' ? (

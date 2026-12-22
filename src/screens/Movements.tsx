@@ -1,12 +1,14 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useEffect, useState } from 'react'
 import type { Bill, Payment } from '../calc/bills'
+import { depositDate, type Deposit, type Goal } from '../calc/goals'
 import { calendarDays, type Entry, type MonthBase } from '../calc/budget'
 import { daysOfMonth, monthOf } from '../calc/dates'
 import { groupByDay } from '../calc/groups'
 import { formatEuros } from '../calc/money'
-import { birdImages } from '../birds'
+import { birdImages, goalBirdImages } from '../birds'
 import stork from '../birds/stork.svg'
+import swallow from '../birds/swallow.svg'
 import { incomeCategories, type Category } from '../data/categories'
 import type { Transaction } from '../data/db'
 import { allTransactions, deleteTransaction, restoreTransaction, updateTransaction } from '../data/transactions'
@@ -21,19 +23,29 @@ interface Props {
   startDate: string
   bills: Bill[]
   payments: Payment[]
+  goals: Goal[]
+  deposits: Deposit[]
   expenseCats: Category[]
 }
 
-type Kind = 'expense' | 'bills' | 'income'
+type Kind = 'all' | 'expense' | 'bills' | 'goals' | 'income'
+/** A transaction or a bill payment, for the list that shows everything. */
+type AnyMovement =
+  | { source: 'transaction'; date: string; amount: number; t: Transaction }
+  | { source: 'payment'; date: string; amount: number; p: Payment }
+  | { source: 'deposit'; date: string; amount: number; d: Deposit }
+
 const tabs: { kind: Kind; label: string }[] = [
+  { kind: 'all', label: 'Tudo' },
   { kind: 'expense', label: 'Dia a dia' },
   { kind: 'bills', label: 'Contas' },
+  { kind: 'goals', label: 'Objetivos' },
   { kind: 'income', label: 'Entradas' },
 ]
 
-export default function Movements({ today, base, entries, startDate, bills, payments, expenseCats }: Props) {
+export default function Movements({ today, base, entries, startDate, bills, payments, goals, deposits, expenseCats }: Props) {
   const categoryLabel = (t: Transaction) => [...expenseCats, ...incomeCategories].find((c) => c.id === t.category)?.label
-  const [kind, setKind] = useState<Kind>('expense')
+  const [kind, setKind] = useState<Kind>('all')
   const [editing, setEditing] = useState<Transaction | null>(null)
   const [deleted, setDeleted] = useState<Transaction | null>(null) // last deleted, for "Anular"
 
@@ -43,6 +55,25 @@ export default function Movements({ today, base, entries, startDate, bills, paym
     [...payments]
       .sort((a, b) => (a.paidOn === b.paidOn ? (b.id ?? 0) - (a.id ?? 0) : a.paidOn < b.paidOn ? 1 : -1))
       .map((p) => ({ ...p, date: p.paidOn })),
+  )
+
+  // money put into goals (an ignored month puts nothing in, so it is not a movement)
+  const goalMovements = [...deposits]
+    .filter((d) => d.amount > 0)
+    .sort((a, b) => (b.id ?? 0) - (a.id ?? 0))
+    .map((d): AnyMovement => ({ source: 'deposit', date: depositDate(d), amount: d.amount, d }))
+  const byNewestDay = (a: AnyMovement, b: AnyMovement) => (a.date === b.date ? 0 : a.date < b.date ? 1 : -1)
+  const goalGroups = groupByDay(goalMovements.sort(byNewestDay))
+
+  // every kind at once, newest day first (the sort is stable, so the order within a day is kept)
+  const everything = groupByDay<AnyMovement>(
+    [
+      ...all.map((t): AnyMovement => ({ source: 'transaction', date: t.date, amount: t.amount, t })),
+      ...[...payments]
+        .sort((a, b) => (b.id ?? 0) - (a.id ?? 0))
+        .map((p): AnyMovement => ({ source: 'payment', date: p.paidOn, amount: p.amount, p })),
+      ...goalMovements,
+    ].sort(byNewestDay),
   )
 
   const birds = new Map(
@@ -57,10 +88,59 @@ export default function Movements({ today, base, entries, startDate, bills, paym
 
   const sign = kind === 'income' ? '+' : ''
   const billName = (id: number) => bills.find((b) => b.id === id)?.name ?? 'Conta apagada'
+  const goalOf = (id: number) => goals.find((g) => g.id === id)
+
+  /** One row of the mixed lists: the name, its type underneath and the type's bird on the right. */
+  const renderRow = (m: AnyMovement) => {
+    if (m.source === 'transaction') {
+      const income = m.t.type === 'income'
+      const name = m.t.note ?? categoryLabel(m.t) ?? 'Sem descrição'
+      const type = income ? 'Entrada' : 'Despesa'
+      const category = m.t.note ? categoryLabel(m.t) : undefined
+      // same bird as the day in "Dia a dia": it follows what was spent that day against the allowance (none outside this month)
+      const bird = income ? 'hen' : monthOf(m.t.date) === monthOf(today) ? birds.get(m.t.date) : null
+      return (
+        <button
+          key={`t${m.t.id}`}
+          type="button"
+          aria-label={`Editar ${name}, ${income ? 'entrada de ' : ''}${formatEuros(m.amount)}`}
+          onClick={() => setEditing(m.t)}
+        >
+          <span className="movements-name">
+            <span>{name}</span>
+            <small>{category ? `${type} · ${category}` : type}</small>
+          </span>
+          <span className="movements-end">
+            <span className="movements-value">{income ? '+' : ''}{formatEuros(m.amount)}</span>
+            {bird && <img src={birdImages[bird]} alt="" />}
+          </span>
+        </button>
+      )
+    }
+    const payment = m.source === 'payment'
+    const goal = m.source === 'deposit' ? goalOf(m.d.goalId) : undefined
+    const name = payment ? billName(m.p.billId) : (goal?.name ?? 'Objetivo apagado')
+    const type = payment ? 'Conta fixa' : m.d.kind === 'extra' ? 'Objetivo · valor extra' : 'Objetivo'
+    return (
+      <div key={payment ? `p${m.p.id}` : `d${m.d.id}`} className="movements-static">
+        <span className="movements-name">
+          <span>{name}</span>
+          <small>{type}</small>
+        </span>
+        <span className="movements-end">
+          <span className="movements-value">{formatEuros(m.amount)}</span>
+          <img src={payment ? stork : goalBirdImages['bee-eater']} alt="" />
+        </span>
+      </div>
+    )
+  }
 
   return (
     <div className="movements">
-      <h1>Movimentos</h1>
+      <header>
+        <h1>Movimentos</h1>
+        <img src={swallow} alt="" />
+      </header>
       <div className="movements-tabs">
         {tabs.map((t) => (
           <button key={t.kind} type="button" aria-pressed={kind === t.kind} onClick={() => setKind(t.kind)}>
@@ -68,6 +148,34 @@ export default function Movements({ today, base, entries, startDate, bills, paym
           </button>
         ))}
       </div>
+
+      {kind === 'all' && everything.length === 0 && <p className="movements-empty">Ainda não registaste nenhum movimento.</p>}
+
+      {kind === 'all' &&
+        everything.map((g) => (
+          <section key={g.date} className="movements-group">
+            <div className="movements-group-head">
+              <h2>{dayGroupLabel(g.date, today)}</h2>
+            </div>
+            <div className="movements-list">{g.items.map(renderRow)}</div>
+          </section>
+        ))}
+
+      {kind === 'goals' && goalGroups.length === 0 && <p className="movements-empty">Ainda não guardaste nada em nenhum objetivo.</p>}
+
+      {kind === 'goals' &&
+        goalGroups.map((g) => (
+          <section key={g.date} className="movements-group">
+            <div className="movements-group-head">
+              <h2>
+                <img src={goalBirdImages['bee-eater']} alt="" />
+                {dayGroupLabel(g.date, today)}
+              </h2>
+              <span>{formatEuros(g.total)}</span>
+            </div>
+            <div className="movements-list">{g.items.map(renderRow)}</div>
+          </section>
+        ))}
 
       {kind === 'bills' && paidGroups.length === 0 && <p className="movements-empty">Ainda não pagaste nenhuma conta fixa.</p>}
 
@@ -95,13 +203,13 @@ export default function Movements({ today, base, entries, startDate, bills, paym
           </section>
         ))}
 
-      {kind !== 'bills' && groups.length === 0 && (
+      {(kind === 'expense' || kind === 'income') && groups.length === 0 && (
         <p className="movements-empty">
           {kind === 'expense' ? 'Ainda não registaste nenhuma despesa.' : 'Ainda não registaste nenhuma entrada.'}
         </p>
       )}
 
-      {kind !== 'bills' && groups.map((g) => {
+      {(kind === 'expense' || kind === 'income') && groups.map((g) => {
         const bird = kind === 'income' ? 'hen' : monthOf(g.date) === monthOf(today) ? birds.get(g.date) : null
         return (
           <section key={g.date} className="movements-group">

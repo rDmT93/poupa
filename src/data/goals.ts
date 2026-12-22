@@ -1,4 +1,5 @@
 import { depositKind, isHandledIn, type DepositKind, type Goal } from '../calc/goals'
+import { todayISO } from '../calc/dates'
 import { db } from './db'
 
 export async function addGoal(goal: Omit<Goal, 'id'>): Promise<number> {
@@ -32,7 +33,7 @@ async function addEntry(goalId: number, month: string, kind: DepositKind, amount
       const existing = await db.deposits.where('goalId').equals(goalId).toArray()
       if (isHandledIn(existing, goalId, month)) return
     }
-    await db.deposits.add({ goalId, month, amount, kind })
+    await db.deposits.add({ goalId, month, amount, kind, date: todayISO() })
     if (amount > 0) await db.goals.update(goalId, grown(goal, amount))
   })
 }

@@ -47,7 +47,7 @@ describe('parseBackup rejects bad files', () => {
     expect(errorOf('[1,2]')).toBe('not-poupa')
     expect(errorOf('null')).toBe('not-poupa')
     expect(errorOf({ ...good(), app: 'other' })).toBe('not-poupa')
-    expect(errorOf({ ...good(), version: 7 })).toBe('version')
+    expect(errorOf({ ...good(), version: 8 })).toBe('version')
   })
 
   it('bad setup', () => {
@@ -124,6 +124,8 @@ describe('parseBackup rejects bad files', () => {
     expect(errorOf({ ...good(), deposits: [{ ...kinds[0], amount: 100 }] })).toBe('deposits')
     expect(errorOf({ ...good(), deposits: [{ ...kinds[1], amount: 0 }] })).toBe('deposits')
     expect(errorOf({ ...good(), deposits: [{ ...kinds[1], kind: 'other' }] })).toBe('deposits')
+    expect(errorOf({ ...good(), deposits: [{ ...kinds[1], date: '2026-12-22' }] })).toBeNull()
+    expect(errorOf({ ...good(), deposits: [{ ...kinds[1], date: '2026-13-40' }] })).toBe('deposits')
     const r = parseBackup(JSON.stringify({ ...good(), deposits: kinds }))
     expect(r.ok && r.backup.deposits.map((d) => d.kind)).toEqual(['skip', 'extra'])
   })

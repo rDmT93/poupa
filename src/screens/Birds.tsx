@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { birdImages, goalBirdImages } from '../birds'
 import stork from '../birds/stork.svg'
+import swallow from '../birds/swallow.svg'
 import './Birds.css'
 
 interface Bird {
@@ -19,6 +20,7 @@ const calendar: Bird[] = [
 
 const elsewhere: Bird[] = [
   { image: stork, name: 'Cegonha', meaning: 'contas fixas', note: 'Volta todos os anos ao mesmo ninho.' },
+  { image: swallow, name: 'Andorinha', meaning: 'movimentos', note: 'Vai e vem, sempre em movimento.' },
   { image: birdImages.hen, name: 'Galinha', meaning: 'dinheiro a entrar', note: 'A dos ovos de ouro.' },
   { image: goalBirdImages.owl, name: 'Mocho', meaning: 'orçamentos', note: 'Vê tudo, mesmo de noite.' },
   { image: goalBirdImages['bee-eater'], name: 'Abelharuco', meaning: 'poupar para um plano', note: 'Chega de África com o bom tempo.' },

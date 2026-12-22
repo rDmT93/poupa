@@ -1,7 +1,9 @@
 .movements { display: flex; flex-direction: column; gap: 18px; max-width: 520px; margin: 0 auto; }
+.movements header { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 72px; }
+.movements header img { width: 80px; height: 80px; flex: none; }
 .movements h1 { font-size: 30px; letter-spacing: -0.02em; }
-.movements-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; padding: 4px; border-radius: 14px; background: var(--button-secondary); }
-.movements-tabs button { height: 44px; border: 0; border-radius: 10px; font: 600 15px var(--font-body); background: transparent; color: var(--wing); cursor: pointer; }
+.movements-tabs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; padding: 4px; border-radius: 14px; background: var(--button-secondary); }
+.movements-tabs button { height: 44px; padding: 0 2px; border: 0; border-radius: 10px; font: 600 13px var(--font-body); background: transparent; color: var(--wing); cursor: pointer; }
 .movements-tabs button[aria-pressed='true'] { background: var(--card); }
 .movements-empty { color: var(--text-secondary); margin: 0; }
 .movements-group { display: flex; flex-direction: column; gap: 8px; }
@@ -19,3 +21,5 @@
 @media (min-width: 900px) { .movements-undo { bottom: 32px; } }
 .movements-static { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 58px; }
 .movements-static + .movements-static { border-top: 1px solid var(--plumage); }
+.movements-end { display: flex; align-items: center; gap: 10px; flex: none; }
+.movements-end img { width: 30px; height: 30px; }
