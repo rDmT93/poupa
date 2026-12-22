@@ -1,5 +1,5 @@
 /** Portuguese (Portugal) text and date wording shown to the user. */
-import { isDoneIn, monthIndexPlus, reachOffset, type Deposit, type Goal } from '../calc/goals'
+import { isHandledIn, monthIndexPlus, reachOffset, type Deposit, type Goal } from '../calc/goals'
 import type { BirdId } from '../calc/budget'
 import { addDays, daysBetween, dayOfMonth, monthIndexOf, weekdayOf, yearOf } from '../calc/dates'
 
@@ -140,7 +140,7 @@ export const goalBirdNames = {
 
 /** "março de 2027", "Objetivo atingido" or "demora mais de 60 anos". */
 export function reachText(goal: Goal, today: string, deposits: Deposit[]): string {
-  const offset = reachOffset(goal, isDoneIn(deposits, goal.id, today.slice(0, 7)))
+  const offset = reachOffset(goal, isHandledIn(deposits, goal.id, today.slice(0, 7)))
   if (offset === 'reached') return 'Objetivo atingido'
   if (offset === null) return 'demora mais de 60 anos'
   return monthYearAfter(today, offset)

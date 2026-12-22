@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
-  depositsToReach, doneTotal, filledBirds, goalsReserve, monthIndexPlus, monthlyNeeded, reachOffset, returnsPart, type Deposit, type Goal,
+  depositsToReach, doneTotal, extrasIn, filledBirds, goalsReserve, isDoneIn, isHandledIn, monthIndexPlus, monthlyNeeded, projectInvestment,
+  reachOffset, returnsPart, type Deposit, type Goal,
 } from './goals'
 
 const trip: Goal = { id: 1, name: 'Viagem', type: 'saving', target: 60000, saved: 36000, invested: 0, monthly: 6000, rate: 0, bird: 'bee-eater' }
@@ -69,5 +70,61 @@ describe('reserve and progress', () => {
     expect(filledBirds(36000, 60000)).toBe(6)
     expect(filledBirds(150000, 1000000)).toBe(1)
     expect(filledBirds(900000, 600000)).toBe(10)
+  })
+})
+
+describe('ignoring a month and ad hoc deposits', () => {
+  const skip: Deposit = { id: 1, goalId: 1, month: '2026-12', amount: 0, kind: 'skip' }
+  const extra: Deposit = { id: 2, goalId: 1, month: '2026-12', amount: 2500, kind: 'extra' }
+
+  it('an ignored month reserves nothing; the other goals are untouched', () => {
+    expect(goalsReserve([trip, invest], [skip], '2026-12')).toBe(4000)
+    expect(goalsReserve([trip, invest], [skip], '2027-01')).toBe(10000)
+  })
+
+  it('ad hoc deposits come out of the month on top of the regular one', () => {
+    expect(goalsReserve([trip], [extra], '2026-12')).toBe(6000 + 2500)
+    expect(goalsReserve([trip], [skip, extra], '2026-12')).toBe(2500)
+  })
+
+  it('records without a kind are regular deposits', () => {
+    const old: Deposit = { id: 3, goalId: 1, month: '2026-12', amount: 6000 }
+    expect(isDoneIn([old], 1, '2026-12')).toBe(true)
+    expect(isHandledIn([skip], 1, '2026-12')).toBe(true)
+    expect(isDoneIn([skip, extra], 1, '2026-12')).toBe(false)
+    expect(extrasIn([skip, extra, old], 1, '2026-12')).toEqual([extra])
+  })
+
+  it('what was put in counts every deposit, not the skip', () => {
+    expect(doneTotal([trip], [skip, extra], '2026-12')).toBe(2500)
+  })
+
+  it('an investment never counts as reached', () => {
+    expect(goalsReserve([{ ...invest, target: 0, saved: 999999 }], [], '2026-12')).toBe(4000)
+  })
+})
+
+describe('investment projection', () => {
+  it('no return: just what is put in', () => {
+    const p = projectInvestment({ saved: 10000, monthly: 5000, ratePct: 0, years: 10 })
+    expect(p.value).toBe(10000 + 5000 * 120)
+    expect(p.returns).toBe(0)
+  })
+
+  it('with a return it ends above what was put in', () => {
+    const p = projectInvestment({ saved: 0, monthly: 10000, ratePct: 5, years: 10 })
+    expect(p.put).toBe(1200000)
+    expect(p.value).toBeGreaterThan(p.put)
+    expect(p.returns).toBe(p.value - p.put)
+  })
+
+  it('zero years is what is there now', () => {
+    expect(projectInvestment({ saved: 12345, monthly: 5000, ratePct: 5, years: 0 }).value).toBe(12345)
+  })
+
+  it('more years never gives less', () => {
+    const at = (years: number) => projectInvestment({ saved: 0, monthly: 5000, ratePct: 4, years }).value
+    expect(at(5)).toBeGreaterThan(at(1))
+    expect(at(10)).toBeGreaterThan(at(5))
   })
 })

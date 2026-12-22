@@ -1,12 +1,13 @@
 import { useState } from 'react'
-import { doneTotal, filledBirds, isDoneIn, type Deposit, type Goal } from '../calc/goals'
+import { doneTotal, filledBirds, goalsReserve, isDoneIn, isSkippedIn, type Deposit, type Goal } from '../calc/goals'
 import { monthOf } from '../calc/dates'
 import { formatEurosShort } from '../calc/money'
 import { goalBirdImages } from '../birds'
-import { addGoal, deleteGoal, makeDeposit, undoDeposit, updateGoal } from '../data/goals'
+import { addGoal, deleteGoal, makeDeposit, skipMonth, undoEntry, updateGoal } from '../data/goals'
 import { goalBirdNames, reachText } from '../text/pt'
+import GoalDetail from './GoalDetail'
 import GoalForm from './GoalForm'
-import { EditGoal, UpdateValue } from './GoalSheets'
+import { EditGoal } from './GoalSheets'
 import './Goals.css'
 
 interface Props {
@@ -18,16 +19,19 @@ interface Props {
 
 export default function Goals({ today, goals, deposits, notify }: Props) {
   const [creating, setCreating] = useState(false)
-  const [editing, setEditing] = useState<Goal | null>(null)
-  const [updating, setUpdating] = useState<Goal | null>(null)
+  const [editingId, setEditingId] = useState<number | null>(null)
+  const [detailId, setDetailId] = useState<number | null>(null)
 
   const month = monthOf(today)
-  const total = goals.reduce((sum, g) => sum + g.monthly, 0)
+  const total = goalsReserve(goals, deposits, month)
   const done = doneTotal(goals, deposits, month)
+  const editing = goals.find((g) => g.id === editingId) ?? null
+  const detail = goals.find((g) => g.id === detailId) ?? null
 
   return (
     <div className="goals">
       <header>
+        <img src={goalBirdImages['bee-eater']} alt="" />
         <h1>Objetivos</h1>
         <p>
           {goals.length === 0
@@ -38,39 +42,53 @@ export default function Goals({ today, goals, deposits, notify }: Props) {
 
       {goals.map((g) => {
         const isDone = isDoneIn(deposits, g.id, month)
+        const isSkipped = isSkippedIn(deposits, g.id, month)
+        const investing = g.type === 'investment'
         const filled = filledBirds(g.saved, g.target)
         const when = reachText(g, today, deposits)
+        const entry = deposits.find((d) => d.goalId === g.id && d.month === month && (d.kind ?? 'monthly') !== 'extra')
         return (
           <section key={g.id} className="goal-card">
-            <div className="goal-card-head">
-              <h2>{g.name}</h2>
-              <span>{formatEurosShort(g.saved)} de {formatEurosShort(g.target)}</span>
-            </div>
-            <div className="goal-birds-row" role="img" aria-label={`${goalBirdNames[g.bird]}: ${Math.round((g.saved / g.target) * 100)}% guardado`}>
-              {Array.from({ length: 10 }, (_, i) => (
-                <img key={i} src={goalBirdImages[g.bird]} alt="" className={i < filled ? undefined : 'is-off'} />
-              ))}
-            </div>
-            <div className="goal-card-line">
-              <span>
-                {formatEurosShort(g.monthly)} por mês, {when === 'Objetivo atingido' || when === 'demora mais de 60 anos' ? when.toLowerCase() : when}
-                {g.type === 'investment' && when !== 'Objetivo atingido' ? ', se a previsão se confirmar' : ''}
+            <button type="button" className="goal-card-main" aria-label={`Ver ${g.name}`} onClick={() => setDetailId(g.id!)}>
+              <span className="goal-card-head">
+                <span className="goal-card-name">
+                  {investing && <img src={goalBirdImages[g.bird]} alt="" />}
+                  <h2>{g.name}</h2>
+                </span>
+                <span>{investing ? `${formatEurosShort(g.saved)} postos` : `${formatEurosShort(g.saved)} de ${formatEurosShort(g.target)}`}</span>
               </span>
-              <button type="button" aria-label={`Editar ${g.name}`} onClick={() => setEditing(g)}>Editar</button>
-            </div>
+              {!investing && (
+                <span className="goal-birds-row" role="img" aria-label={`${goalBirdNames[g.bird]}: ${Math.round((g.saved / g.target) * 100)}% guardado`}>
+                  {Array.from({ length: 10 }, (_, i) => (
+                    <img key={i} src={goalBirdImages[g.bird]} alt="" className={i < filled ? undefined : 'is-off'} />
+                  ))}
+                </span>
+              )}
+              <span className="goal-card-line">
+                {formatEurosShort(g.monthly)} por mês
+                {!investing && `, ${when === 'Objetivo atingido' || when === 'demora mais de 60 anos' ? when.toLowerCase() : when}`}
+                {g.rate > 0 ? ', se a previsão se confirmar' : ''}
+              </span>
+              <span className="goal-card-more">Ver detalhe</span>
+            </button>
             <div className="goal-card-actions">
-              {isDone ? (
-                <button type="button" className="goal-done" aria-label={`Anular os ${formatEurosShort(g.monthly)} guardados em ${g.name}`} onClick={() => void undoDeposit(g.id!, month)}>
-                  <span>{formatEurosShort(g.monthly)} guardados</span>
+              {isDone || isSkipped ? (
+                <button
+                  type="button"
+                  className="goal-done"
+                  aria-label={`Anular ${isDone ? `os ${formatEurosShort(g.monthly)} guardados` : 'a mensalidade ignorada'} em ${g.name}`}
+                  onClick={() => entry?.id !== undefined && void undoEntry(entry.id)}
+                >
+                  <span>{isDone ? `${formatEurosShort(g.monthly)} guardados` : 'Mês ignorado'}</span>
                   <span>Anular</span>
                 </button>
               ) : (
-                <button type="button" className="goal-pending" onClick={() => void makeDeposit(g.id!, month)}>
-                  Já guardei {formatEurosShort(g.monthly)}
-                </button>
-              )}
-              {g.type === 'investment' && (
-                <button type="button" className="goal-update" onClick={() => setUpdating(g)}>Atualizar valor</button>
+                <>
+                  <button type="button" className="goal-pending" onClick={() => void makeDeposit(g.id!, month)}>
+                    Já guardei {formatEurosShort(g.monthly)}
+                  </button>
+                  <button type="button" className="goal-update" onClick={() => void skipMonth(g.id!, month)}>Ignorar este mês</button>
+                </>
               )}
             </div>
           </section>
@@ -96,33 +114,25 @@ export default function Goals({ today, goals, deposits, notify }: Props) {
         </div>
       )}
 
+      {detail && !editing && (
+        <GoalDetail goal={detail} deposits={deposits} today={today} onClose={() => setDetailId(null)} onEdit={() => setEditingId(detail.id!)} />
+      )}
+
       {editing && (
         <EditGoal
           goal={editing}
           deposits={deposits}
           today={today}
-          onClose={() => setEditing(null)}
+          onClose={() => setEditingId(null)}
           onSave={async (changes) => {
             await updateGoal(editing.id!, changes)
-            setEditing(null)
+            setEditingId(null)
           }}
           onDelete={async () => {
             await deleteGoal(editing.id!)
-            setEditing(null)
+            setEditingId(null)
+            setDetailId(null)
             notify('Objetivo apagado')
-          }}
-        />
-      )}
-
-      {updating && (
-        <UpdateValue
-          goal={updating}
-          deposits={deposits}
-          today={today}
-          onClose={() => setUpdating(null)}
-          onSave={async (value) => {
-            await updateGoal(updating.id!, { saved: value })
-            setUpdating(null)
           }}
         />
       )}

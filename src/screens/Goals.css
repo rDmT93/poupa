@@ -1,16 +1,20 @@
 .goals { display: flex; flex-direction: column; gap: 18px; max-width: 520px; margin: 0 auto; }
-.goals header { display: flex; flex-direction: column; gap: 6px; }
+.goals header { position: relative; padding-right: 96px; display: flex; flex-direction: column; gap: 6px; }
+.goals header img { position: absolute; right: 0; top: -4px; width: 88px; height: 88px; }
 .goals h1 { font-size: 30px; letter-spacing: -0.02em; }
 .goals header p { margin: 0; color: var(--text-secondary); line-height: 1.35; }
 .goal-card { background: var(--card); border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+.goal-card-main { display: flex; flex-direction: column; gap: 12px; width: 100%; padding: 0; border: 0; background: transparent; color: var(--wing); font: inherit; text-align: left; cursor: pointer; }
+.goal-card-name { display: flex; align-items: center; gap: 10px; }
+.goal-card-name img { width: 36px; height: 36px; object-fit: contain; }
+.goal-card-more { color: var(--cinnamon); font-weight: 600; font-size: 14px; }
 .goal-card-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
 .goal-card-head h2 { font: 700 20px var(--font-heading); }
 .goal-card-head span { font-weight: 600; font-size: 14px; white-space: nowrap; }
 .goal-birds-row { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 2px; }
 .goal-birds-row img { width: 100%; aspect-ratio: 1; object-fit: contain; }
 .goal-birds-row img.is-off { opacity: 0.28; filter: grayscale(1); }
-.goal-card-line { display: flex; justify-content: space-between; align-items: center; gap: 12px; color: var(--text-secondary); font-size: 14px; }
-.goal-card-line button { min-height: 44px; padding: 0 4px; border: 0; background: transparent; color: var(--cinnamon); font: 600 14px var(--font-body); cursor: pointer; }
+.goal-card-line { color: var(--text-secondary); font-size: 14px; }
 .goal-card-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .goal-card-actions button { min-height: 48px; padding: 0 16px; border: 0; border-radius: 12px; font: 600 15px var(--font-body); cursor: pointer; }
 .goal-pending { background: var(--wing); color: #fff; }

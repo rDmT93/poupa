@@ -39,11 +39,11 @@ Exemplo dos mocks: 1.450 − 590 − 160 = 700 €; 700 ÷ 31 = 22,58 €. A 22 
 - "Já paguei" numa conta de valor igual é um só toque. Numa variável abre um painel para confirmar o valor pago. A diferença ajusta a folga dos dias que faltam e o valor entra na média seguinte.
 
 **Objetivos**
-- Dois tipos: poupança e investimento.
-- Poupança: quanto precisa e até quando; a app calcula o valor mensal.
-- Investimento: onde quer chegar, quanto já tem, rentabilidade anual prevista (%) e prazo. Juros compostos, com taxa mensal = (1 + taxa anual)^(1/12) − 1. Sem impostos, comissões nem inflação. Dizer sempre "se a previsão se confirmar".
-- Saem do dinheiro antes da folga. Só contam como guardados depois de tocar em "Já guardei" nesse mês, com "Anular". Só aí as aves ganham cor. Cada ave vale 10% do objetivo.
-- Investimento tem "Atualizar valor": escreve-se quanto vale hoje, e a app mostra o ganho ou a perda e recalcula a data.
+- Dois tipos (revisto pelo Ricardo a 22 dez 2026): poupança e investimento.
+- Poupança (ave por defeito: gaio): nome; quanto precisa; já tem poupado; rentabilidade anual prevista (%), opcional (0 ou mais, por exemplo numa conta poupança); até quando (até 5 anos). A app calcula o valor mensal. Tem as 10 aves que ganham cor (cada ave vale 10% do objetivo).
+- Investimento (ave por defeito: águia): nome; já tem investido; prestação mensal; rentabilidade anual prevista (%). Não tem valor-alvo nem prazo. A rentabilidade só serve para, no detalhe do objetivo (que se abre ao tocar no objetivo na lista), mexer numa barra até 10 anos e ver quanto se pode vir a ter. Juros compostos, com taxa mensal = (1 + taxa anual)^(1/12) − 1. Sem impostos, comissões nem inflação. Dizer sempre "se a previsão se confirmar".
+- Os dois tipos: a mensalidade sai do dinheiro antes da folga e só conta como guardada depois de tocar em "Já guardei" nesse mês, com "Anular". É possível "ignorar a mensalidade do mês" (o valor volta para a folga) e adicionar uma mensalidade ad hoc (valor extra, que também sai do dinheiro do mês).
+- Já não há "Atualizar valor" no investimento (decisão por dedução: a nova descrição não o inclui).
 
 **Orçamentos por categoria**
 - Barra de gasto com um risco no dia de hoje. Laranja quando o gasto vai mais depressa do que o mês; azul-esverdeado quando vai bem.

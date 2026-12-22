@@ -47,7 +47,7 @@ describe('parseBackup rejects bad files', () => {
     expect(errorOf('[1,2]')).toBe('not-poupa')
     expect(errorOf('null')).toBe('not-poupa')
     expect(errorOf({ ...good(), app: 'other' })).toBe('not-poupa')
-    expect(errorOf({ ...good(), version: 6 })).toBe('version')
+    expect(errorOf({ ...good(), version: 7 })).toBe('version')
   })
 
   it('bad setup', () => {
@@ -109,6 +109,29 @@ describe('parseBackup rejects bad files', () => {
     expect(errorOf({ ...good(), closings: [{ ...closing, carry: 1.5 }] })).toBe('closings')
     expect(errorOf({ ...good(), closings: [{ ...closing, goalId: 9 }] })).toBe('closings')
     expect(errorOf({ ...good(), closings: [closing, closing] })).toBe('closings')
+  })
+
+  it('goals: an investment has no target, a saving goal needs one; deposit kinds', () => {
+    const investment = { id: 2, name: 'Longo prazo', type: 'investment' as const, target: 0, saved: 5000, invested: 5000, monthly: 4000, rate: 5, bird: 'eagle' as const }
+    const withInvestment = { ...good(), goals: [goals[0], investment] }
+    expect(errorOf(withInvestment)).toBeNull()
+    expect(errorOf({ ...good(), goals: [{ ...investment, type: 'saving' }] })).toBe('goals')
+    const kinds = [
+      { id: 1, goalId: 1, month: '2026-12', amount: 0, kind: 'skip' },
+      { id: 2, goalId: 1, month: '2026-12', amount: 2500, kind: 'extra' },
+    ]
+    expect(errorOf({ ...good(), deposits: kinds })).toBeNull()
+    expect(errorOf({ ...good(), deposits: [{ ...kinds[0], amount: 100 }] })).toBe('deposits')
+    expect(errorOf({ ...good(), deposits: [{ ...kinds[1], amount: 0 }] })).toBe('deposits')
+    expect(errorOf({ ...good(), deposits: [{ ...kinds[1], kind: 'other' }] })).toBe('deposits')
+    const r = parseBackup(JSON.stringify({ ...good(), deposits: kinds }))
+    expect(r.ok && r.backup.deposits.map((d) => d.kind)).toEqual(['skip', 'extra'])
+  })
+
+  it('still accepts version 5 files, whose deposits have no kind', () => {
+    const v5 = { app: 'poupa', version: 5, setup, transactions, bills, payments, goals, deposits, budgets, closings }
+    const r = parseBackup(JSON.stringify(v5))
+    expect(r.ok && r.backup.deposits[0].kind === undefined && r.backup.closings.length === 2).toBe(true)
   })
 
   it('still accepts version 4 files, without month closings', () => {

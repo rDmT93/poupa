@@ -13,24 +13,28 @@ interface EditProps {
   goal: Goal
   deposits: Deposit[]
   today: string
-  onSave: (changes: Pick<Goal, 'name' | 'target' | 'monthly' | 'rate'>) => void | Promise<void>
+  onSave: (changes: Pick<Goal, 'name' | 'target' | 'monthly' | 'rate'> & Partial<Pick<Goal, 'saved' | 'invested'>>) => void | Promise<void>
   onDelete: () => void | Promise<void>
   onClose: () => void
 }
 
 export function EditGoal({ goal, deposits, today, onSave, onDelete, onClose }: EditProps) {
+  const investing = goal.type === 'investment'
   const [name, setName] = useState(goal.name)
   const [targetText, setTargetText] = useState(toInputText(goal.target))
+  const [monthlyText, setMonthlyText] = useState(toInputText(goal.monthly))
+  const [haveText, setHaveText] = useState(toInputText(goal.saved))
   const [rateText, setRateText] = useState(goal.rate ? String(goal.rate).replace('.', ',') : '')
-  const [monthly, setMonthly] = useState(goal.monthly)
+  const [monthlySlider, setMonthlySlider] = useState(goal.monthly)
   const [confirmDelete, setConfirmDelete] = useState(false)
 
-  const target = parseEuros(targetText) ?? 0
-  const rate = goal.type === 'investment' ? parsePercent(rateText) : 0
+  const target = investing ? 0 : (parseEuros(targetText) ?? 0)
+  const monthly = investing ? (parseEuros(monthlyText) ?? 0) : monthlySlider
+  const rate = parsePercent(rateText)
   const draft = { ...goal, target, rate, monthly }
   const diffPerDay = Math.round((monthly - goal.monthly) / daysInMonth(today))
   const maxMonthly = Math.max(30000, Math.ceil(goal.monthly / 1000) * 1000)
-  const when = reachText(draft, today, deposits)
+  const ready = investing ? monthly > 0 : target > 0
 
   return (
     <div className="edit-backdrop" onClick={onClose}>
@@ -44,27 +48,42 @@ export function EditGoal({ goal, deposits, today, onSave, onDelete, onClose }: E
           <label htmlFor="eg-name">Nome</label>
           <input id="eg-name" value={name} onChange={(e) => setName(e.target.value)} />
 
-          <label htmlFor="eg-target">Quanto queres juntar, em euros</label>
-          <input id="eg-target" inputMode="decimal" value={targetText} onChange={(e) => setTargetText(clean(e.target.value))} />
-
-          {goal.type === 'investment' && (
+          {investing ? (
             <>
-              <label htmlFor="eg-rate">Rentabilidade anual prevista (%)</label>
-              <input id="eg-rate" inputMode="decimal" value={rateText} onChange={(e) => setRateText(clean(e.target.value))} />
+              <label htmlFor="eg-monthly-text">Quanto investes por mês (€)</label>
+              <input id="eg-monthly-text" inputMode="decimal" value={monthlyText} onChange={(e) => setMonthlyText(clean(e.target.value))} />
+              <label htmlFor="eg-have">Já tens investido (€)</label>
+              <input id="eg-have" inputMode="decimal" placeholder="0" value={haveText} onChange={(e) => setHaveText(clean(e.target.value))} />
+            </>
+          ) : (
+            <>
+              <label htmlFor="eg-target">Quanto queres juntar, em euros</label>
+              <input id="eg-target" inputMode="decimal" value={targetText} onChange={(e) => setTargetText(clean(e.target.value))} />
             </>
           )}
 
-          <div className="goal-slider">
-            <div>
-              <label htmlFor="eg-monthly">Por mês</label>
-              <span>{formatEurosShort(monthly)}</span>
+          <label htmlFor="eg-rate">Rentabilidade anual prevista (%)</label>
+          <input id="eg-rate" inputMode="decimal" placeholder="0" value={rateText} onChange={(e) => setRateText(clean(e.target.value))} />
+
+          {!investing && (
+            <div className="goal-slider">
+              <div>
+                <label htmlFor="eg-monthly">Por mês</label>
+                <span>{formatEurosShort(monthlySlider)}</span>
+              </div>
+              <input id="eg-monthly" type="range" min={1000} max={maxMonthly} step={1000} value={monthlySlider} onChange={(e) => setMonthlySlider(Number(e.target.value))} />
             </div>
-            <input id="eg-monthly" type="range" min={1000} max={maxMonthly} step={1000} value={monthly} onChange={(e) => setMonthly(Number(e.target.value))} />
-          </div>
+          )}
 
           <div className="paid-effect" aria-live="polite">
-            <span>{target <= 0 ? 'Escreve quanto queres juntar' : when === 'Objetivo atingido' ? when : `Chegas lá: ${when}`}</span>
-            {goal.type === 'investment' && <span>Se a previsão se confirmar.</span>}
+            {!investing && target > 0 && (
+              <span>
+                {reachText(draft, today, deposits) === 'Objetivo atingido'
+                  ? 'Objetivo atingido'
+                  : `Chegas lá: ${reachText(draft, today, deposits)}`}
+              </span>
+            )}
+            {!investing && rate > 0 && <span>Se a previsão se confirmar.</span>}
             <span>
               {diffPerDay === 0
                 ? 'A tua folga diária fica na mesma.'
@@ -75,8 +94,17 @@ export function EditGoal({ goal, deposits, today, onSave, onDelete, onClose }: E
           <button
             type="button"
             className="goal-save"
-            disabled={target <= 0}
-            onClick={() => onSave({ name: name.trim() || goal.name, target, monthly, rate })}
+            disabled={!ready}
+            onClick={() => {
+              const have = parseEuros(haveText) ?? 0
+              onSave({
+                name: name.trim() || goal.name,
+                target: investing ? goal.target : target,
+                monthly,
+                rate,
+                ...(investing ? { saved: have, invested: have } : {}),
+              })
+            }}
           >
             Guardar
           </button>
@@ -95,48 +123,3 @@ export function EditGoal({ goal, deposits, today, onSave, onDelete, onClose }: E
     </div>
   )
 }
-
-interface UpdateProps {
-  goal: Goal
-  deposits: Deposit[]
-  today: string
-  onSave: (value: number) => void | Promise<void>
-  onClose: () => void
-}
-
-export function UpdateValue({ goal, deposits, today, onSave, onClose }: UpdateProps) {
-  const [text, setText] = useState(toInputText(goal.saved))
-  const value = parseEuros(text) ?? 0
-  const diff = value - goal.invested
-  const reaches = reachText({ ...goal, saved: value }, today, deposits)
-
-  return (
-    <div className="edit-backdrop" onClick={onClose}>
-      <section className="edit-sheet" role="dialog" aria-label="Atualizar valor" onClick={(e) => e.stopPropagation()}>
-        <div className="edit-head">
-          <h2>Atualizar valor</h2>
-          <button type="button" onClick={onClose}>Cancelar</button>
-        </div>
-        <label htmlFor="uv">Quanto vale hoje o teu investimento?</label>
-        <div className="paid-field">
-          <input id="uv" inputMode="decimal" value={text} onChange={(e) => setText(clean(e.target.value))} />
-          <span>€</span>
-        </div>
-        <div className="paid-effect" aria-live="polite">
-          <span>
-            {diff === 0
-              ? 'Vale o mesmo que lá puseste'
-              : `${diff > 0 ? 'Ganhou' : 'Perdeu'} ${formatEurosShort(Math.abs(diff))} até agora`}
-          </span>
-          <span>
-            Puseste {formatEurosShort(goal.invested)} e vale {formatEurosShort(value)}.{' '}
-            {reaches === 'Objetivo atingido' ? reaches + '.' : `Com este valor, chegas lá: ${reaches}.`}
-          </span>
-          <span>Se a previsão se confirmar.</span>
-        </div>
-        <button type="button" className="edit-save" disabled={value <= 0} onClick={() => onSave(value)}>Guardar valor</button>
-      </section>
-    </div>
-  )
-}
-

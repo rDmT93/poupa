@@ -100,7 +100,10 @@ export default function MonthEnd({ month, summary, goals, nextBase, onConfirm }:
                 <img src={goalBirdImages[g.bird]} alt="" />
                 <span>
                   <strong>{g.name}</strong>
-                  <small>Fica com {formatEurosShort(g.saved + delta)} de {formatEurosShort(g.target)}</small>
+                  <small>
+                    Fica com {formatEurosShort(g.saved + delta)}
+                    {g.type === 'saving' ? ` de ${formatEurosShort(g.target)}` : ''}
+                  </small>
                 </span>
               </button>
             ))}
