@@ -1,4 +1,5 @@
 /** Portuguese (Portugal) text and date wording shown to the user. */
+import { isDoneIn, monthIndexPlus, reachOffset, type Deposit, type Goal } from '../calc/goals'
 import type { BirdId } from '../calc/budget'
 import { addDays, daysBetween, dayOfMonth, monthIndexOf, weekdayOf, yearOf } from '../calc/dates'
 
@@ -88,6 +89,8 @@ export const backupErrors: Record<BackupError, string> = {
   transactions: 'A cópia está danificada (há movimentos com dados errados).',
   bills: 'A cópia está danificada (há contas fixas com dados errados).',
   payments: 'A cópia está danificada (há pagamentos com dados errados).',
+  goals: 'A cópia está danificada (há objetivos com dados errados).',
+  deposits: 'A cópia está danificada (há valores guardados com dados errados).',
 }
 
 /** "22 dez 2026" */
@@ -117,3 +120,26 @@ export function monthOfYearMonth(yearMonth: string): string {
 }
 
 export const frequencyLabels = { monthly: 'Mensal', quarterly: 'Trimestral', yearly: 'Anual' } as const
+
+/** "março de 2027" for the month `offset` months after `today`'s month. */
+export function monthYearAfter(today: string, offset: number): string {
+  const { monthIndex, year } = monthIndexPlus(today, offset)
+  return `${monthsLong[monthIndex]} de ${year}`
+}
+
+export const goalBirdNames = {
+  'bee-eater': 'Abelharuco',
+  jay: 'Gaio',
+  kingfisher: 'Guarda-rios',
+  sparrow: 'Pardal',
+  owl: 'Mocho',
+  eagle: 'Águia',
+} as const
+
+/** "março de 2027", "Objetivo atingido" or "demora mais de 60 anos". */
+export function reachText(goal: Goal, today: string, deposits: Deposit[]): string {
+  const offset = reachOffset(goal, isDoneIn(deposits, goal.id, today.slice(0, 7)))
+  if (offset === 'reached') return 'Objetivo atingido'
+  if (offset === null) return 'demora mais de 60 anos'
+  return monthYearAfter(today, offset)
+}

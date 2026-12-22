@@ -1,0 +1,109 @@
+import { monthIndexOf, yearOf } from './dates'
+
+export type GoalBirdId = 'bee-eater' | 'jay' | 'kingfisher' | 'sparrow' | 'owl' | 'eagle'
+export type GoalType = 'saving' | 'investment'
+
+export interface Goal {
+  id?: number
+  name: string
+  type: GoalType
+  /** cents to reach */
+  target: number
+  /** cents it is worth now (what was put in, plus returns for investments) */
+  saved: number
+  /** cents actually put in (investments only; 0 for savings) */
+  invested: number
+  /** cents set aside each month */
+  monthly: number
+  /** expected annual return in percent (0 for savings) */
+  rate: number
+  bird: GoalBirdId
+}
+
+export interface Deposit {
+  id?: number
+  goalId: number
+  month: string // YYYY-MM
+  amount: number // cents put in that month
+}
+
+export const GOAL_BIRDS: GoalBirdId[] = ['bee-eater', 'jay', 'kingfisher', 'sparrow', 'owl', 'eagle']
+export const MAX_GOAL_MONTHS = 720 // 60 years
+
+export const monthlyRate = (annualPercent: number) => Math.pow(1 + annualPercent / 100, 1 / 12) - 1
+
+export interface PlanInput {
+  target: number
+  start: number // cents already there
+  ratePct: number
+  months: number
+}
+
+/** What has to be set aside each month to reach `target` in `months` (deposits at the end of each month). */
+export function monthlyNeeded({ target, start, ratePct, months }: PlanInput): number {
+  if (months <= 0) return 0
+  const i = monthlyRate(ratePct)
+  const grow = Math.pow(1 + i, months)
+  const need = target - start * grow
+  const m = i > 0 ? (need * i) / (grow - 1) : need / months
+  return Math.max(0, Math.ceil(m - 1e-6))
+}
+
+/** How much of the final value comes from returns rather than deposits. */
+export function returnsPart({ start, ratePct, months }: PlanInput, monthly: number): number {
+  const i = monthlyRate(ratePct)
+  const grow = Math.pow(1 + i, months)
+  const end = start * grow + (i > 0 ? (monthly * (grow - 1)) / i : monthly * months)
+  return Math.max(0, Math.round(end - start - monthly * months))
+}
+
+/** Deposits still needed to reach the target: 0 if already there, null if it would take over 60 years. */
+export function depositsToReach(g: Pick<Goal, 'saved' | 'target' | 'monthly' | 'rate'>): number | null {
+  if (g.saved >= g.target) return 0
+  const i = monthlyRate(g.rate)
+  let value = g.saved
+  for (let n = 1; n <= MAX_GOAL_MONTHS; n++) {
+    value = value * (1 + i) + g.monthly
+    if (value >= g.target - 0.001) return n
+  }
+  return null
+}
+
+/**
+ * The month (as an offset from `today`'s month) in which the goal is reached.
+ * If this month's deposit is already made, the next one is next month.
+ */
+export function reachOffset(g: Pick<Goal, 'saved' | 'target' | 'monthly' | 'rate'>, doneThisMonth: boolean): number | 'reached' | null {
+  const n = depositsToReach(g)
+  if (n === null) return null
+  if (n === 0) return 'reached'
+  return n - 1 + (doneThisMonth ? 1 : 0)
+}
+
+export const monthIndexPlus = (today: string, offset: number) => {
+  const k = monthIndexOf(today) + offset
+  return { monthIndex: k % 12, year: yearOf(today) + Math.floor(k / 12) }
+}
+
+export const isDoneIn = (deposits: Deposit[], goalId: number | undefined, month: string) =>
+  deposits.some((d) => d.goalId === goalId && d.month === month)
+
+/** What the goals take out of the month's money. A goal already reached only counts if this month's deposit was made. */
+export function goalsReserve(goals: Goal[], deposits: Deposit[], month: string): number {
+  return goals.reduce((sum, g) => (g.saved >= g.target && !isDoneIn(deposits, g.id, month) ? sum : sum + g.monthly), 0)
+}
+
+export function doneTotal(goals: Goal[], deposits: Deposit[], month: string): number {
+  return deposits.filter((d) => d.month === month && goals.some((g) => g.id === d.goalId)).reduce((s, d) => s + d.amount, 0)
+}
+
+/** How many of the 10 birds are in colour. */
+export function filledBirds(saved: number, target: number): number {
+  if (target <= 0) return 0
+  return Math.max(0, Math.min(10, Math.floor((saved / target) * 10 + 0.001)))
+}
+
+export const parsePercent = (text: string): number => {
+  const n = parseFloat(text.replace(',', '.'))
+  return Number.isFinite(n) && n >= 0 && n <= 100 ? n : 0
+}

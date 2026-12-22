@@ -4,11 +4,13 @@ import './App.css'
 import { playStartupSound } from './audio/startup-sound'
 import { monthOf, todayISO } from './calc/dates'
 import { dueItems, fixedBillsTotal } from './calc/bills'
+import { goalsReserve } from './calc/goals'
 import type { Entry } from './calc/budget'
 import { db } from './data/db'
 import { readSetup, saveSetup, type Setup } from './data/settings'
 import { transactionsOfMonth } from './data/transactions'
 import FixedBills from './screens/FixedBills'
+import Goals from './screens/Goals'
 import Movements from './screens/Movements'
 import Register from './screens/Register'
 import Settings from './screens/Settings'
@@ -51,6 +53,8 @@ export default function App() {
   const entries: Entry[] = useLiveQuery(() => transactionsOfMonth(today), [today]) ?? []
   const bills = useLiveQuery(() => db.bills.toArray(), []) ?? []
   const payments = useLiveQuery(() => db.payments.toArray(), []) ?? []
+  const goals = useLiveQuery(() => db.goals.toArray(), []) ?? []
+  const deposits = useLiveQuery(() => db.deposits.toArray(), []) ?? []
 
   useEffect(() => {
     playStartupSound()
@@ -80,7 +84,7 @@ export default function App() {
     )
   }
 
-  const base = { income: setup.income, fixedBills: fixedBillsTotal(bills, payments, monthOf(today)), goals: 0 }
+  const base = { income: setup.income, fixedBills: fixedBillsTotal(bills, payments, monthOf(today)), goals: goalsReserve(goals, deposits, monthOf(today)) }
   const upcoming = dueItems(bills, payments, today).filter((i) => !i.payment).slice(0, 2)
 
   return (
@@ -95,6 +99,8 @@ export default function App() {
           <Movements today={today} base={base} entries={entries} startDate={setup.startDate} bills={bills} payments={payments} />
         ) : tab === 'fixed-bills' ? (
           <FixedBills today={today} bills={bills} payments={payments} notify={setToast} />
+        ) : tab === 'goals' ? (
+          <Goals today={today} goals={goals} deposits={deposits} notify={setToast} />
         ) : (
           <h1>{tabs.find((t) => t.id === tab)!.label}</h1>
         )}

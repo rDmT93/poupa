@@ -1,0 +1,25 @@
+.goal-form { display: flex; flex-direction: column; gap: 10px; }
+.goal-form label { font-weight: 500; }
+.goal-form input:not([type='range']) { height: 48px; width: 100%; border: 1px solid #96827A; border-radius: 12px; padding: 0 14px; background: var(--card); color: var(--wing); font: 500 17px var(--font-body); }
+.goal-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; padding: 4px; border-radius: 14px; background: var(--button-secondary); }
+.goal-tabs button { height: 44px; border: 0; border-radius: 10px; font: 600 15px var(--font-body); background: transparent; color: var(--wing); cursor: pointer; }
+.goal-tabs button[aria-pressed='true'] { background: var(--card); }
+.goal-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.goal-pair > div { display: flex; flex-direction: column; gap: 6px; }
+.goal-slider > div { display: flex; justify-content: space-between; align-items: baseline; }
+.goal-slider span { font-weight: 600; }
+.goal-slider input { width: 100%; accent-color: var(--cinnamon); min-height: 32px; }
+.goal-birds > span { font-weight: 500; }
+.goal-birds > div { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.goal-birds button { width: 52px; height: 52px; padding: 6px; border: 0; border-radius: 14px; background: var(--card); cursor: pointer; }
+.goal-birds button[aria-pressed='true'] { box-shadow: inset 0 0 0 3px var(--wing); }
+.goal-birds img { width: 100%; height: 100%; object-fit: contain; }
+.goal-result { background: var(--sky); border-radius: 16px; padding: 16px 18px; display: flex; flex-direction: column; gap: 4px; }
+.goal-result strong { font-family: var(--font-heading); font-size: 40px; line-height: 1.05; letter-spacing: -0.03em; }
+.goal-result-note { color: #55483F; }
+.goal-save { height: 56px; border: 0; border-radius: 14px; background: var(--wing); color: #fff; font: 600 17px var(--font-body); cursor: pointer; }
+.goal-save:disabled { background: #E9D9CD; color: var(--text-secondary); cursor: default; }
+.goal-delete { height: 48px; border: 0; border-radius: 14px; background: var(--button-secondary); color: #7D2A12; font: 600 16px var(--font-body); cursor: pointer; }
+.goal-cancel { height: 48px; border: 0; border-radius: 14px; background: transparent; color: var(--cinnamon); font: 600 16px var(--font-body); cursor: pointer; }
+.goal-confirm { display: flex; flex-direction: column; gap: 8px; background: var(--above-allowance); border-radius: 14px; padding: 14px; }
+.goal-confirm p { margin: 0; }

@@ -29,3 +29,8 @@ export function formatEurosShort(cents: number): string {
   if (cents % 100 !== 0) return formatEuros(cents)
   return formatEuros(cents).replace(/,00(?=\D*$)/, '')
 }
+
+/** Cents as text to put in an input: "1450,50" (no thousands separator, no symbol). */
+export function toInputText(cents: number): string {
+  return formatEuros(cents).replace(/[.€\s]|\u00a0/g, '')
+}

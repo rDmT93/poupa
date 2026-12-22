@@ -16,10 +16,11 @@ interface Props {
 }
 
 /** "3 movimentos e 2 contas fixas" */
-function countText(transactions: number, bills: number): string {
+function countText(transactions: number, bills: number, goals: number): string {
   const tx = transactions === 1 ? '1 movimento' : `${transactions} movimentos`
   const b = bills === 1 ? '1 conta fixa' : `${bills} contas fixas`
-  return `${tx} e ${b}`
+  const g = goals === 1 ? '1 objetivo' : `${goals} objetivos`
+  return `${tx}, ${b} e ${g}`
 }
 
 function download(fileName: string, text: string) {
@@ -38,14 +39,14 @@ export default function Settings({ today, income, onSaveIncome, onRestored, onCl
   const [lastBackup, setLastBackup] = useState<string | null>(null)
   const [incoming, setIncoming] = useState<Backup | null>(null) // a valid file waiting for confirmation
   const [problem, setProblem] = useState<string | null>(null)
-  const [current, setCurrent] = useState({ transactions: 0, bills: 0 })
+  const [current, setCurrent] = useState({ transactions: 0, bills: 0, goals: 0 })
   const fileInput = useRef<HTMLInputElement>(null)
 
   const newIncome = parseEuros(incomeText)
 
   useEffect(() => {
     readLastBackup().then(setLastBackup)
-    Promise.all([db.transactions.count(), db.bills.count()]).then(([transactions, bills]) => setCurrent({ transactions, bills }))
+    Promise.all([db.transactions.count(), db.bills.count(), db.goals.count()]).then(([transactions, bills, goals]) => setCurrent({ transactions, bills, goals }))
   }, [])
 
   useEffect(() => {
@@ -136,12 +137,12 @@ export default function Settings({ today, income, onSaveIncome, onRestored, onCl
             <div className="settings-confirm">
               <p>
                 <strong>Cópia encontrada:</strong>{' '}
-                {countText(incoming.transactions.length, incoming.bills.length)},
+                {countText(incoming.transactions.length, incoming.bills.length, incoming.goals.length)},
                 rendimento de {formatEuros(incoming.setup.income)}
                 {incoming.exportedAt ? `, feita a ${fullDay(incoming.exportedAt.slice(0, 10))}` : ''}.
               </p>
               <p>
-                Isto <strong>substitui todos os dados que tens agora</strong> ({countText(current.transactions, current.bills)}).
+                Isto <strong>substitui todos os dados que tens agora</strong> ({countText(current.transactions, current.bills, current.goals)}).
                 Se quiseres guardá-los, exporta uma cópia primeiro.
               </p>
               <button type="button" className="settings-danger" onClick={confirmRestore}>Substituir os meus dados</button>

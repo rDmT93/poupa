@@ -1,5 +1,6 @@
 import Dexie, { type EntityTable } from 'dexie'
 import type { Bill, Payment } from '../calc/bills'
+import type { Deposit, Goal } from '../calc/goals'
 
 export interface Transaction {
   id?: number
@@ -20,6 +21,8 @@ class PoupaDB extends Dexie {
   settings!: EntityTable<Setting, 'key'>
   bills!: EntityTable<Bill, 'id'>
   payments!: EntityTable<Payment, 'id'>
+  goals!: EntityTable<Goal, 'id'>
+  deposits!: EntityTable<Deposit, 'id'>
 
   constructor() {
     super('poupa')
@@ -30,6 +33,10 @@ class PoupaDB extends Dexie {
     this.version(2).stores({
       bills: '++id',
       payments: '++id, billId, month',
+    })
+    this.version(3).stores({
+      goals: '++id',
+      deposits: '++id, goalId, month',
     })
   }
 }
