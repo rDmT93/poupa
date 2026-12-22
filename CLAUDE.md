@@ -27,7 +27,7 @@ Vite + React + TypeScript; PWA com vite-plugin-pwa (config e manifest em `vite.c
 - Sem servidor, sem conta e sem sincronização. Telemóvel e computador têm dados separados; a passagem entre aparelhos será por exportar/importar um ficheiro de cópia de segurança (decisão de 22 dez 2026, a reavaliar mais tarde).
 - Regras de cálculo ficam em TypeScript puro em `src/calc/` (`allowance`, `money`, `dates`), com testes que usam os exemplos numéricos abaixo. Valores monetários em **cêntimos inteiros**.
 - `src/App.tsx`: se ainda não há `Setup` mostra `screens/Start`; senão a casca com barra de separadores em baixo (telemóvel) e menu lateral (≥900 px). Um ficheiro por ecrã em `src/screens/`.
-- `src/birds/`: SVGs das aves (`hoopoe`=poupa, `sparrow`=pardal, `kingfisher`=guarda-rios, `magpie`=pega-rabuda, `stork`=cegonha, `hen`=galinha, `owl`=mocho, `bee-eater`=abelharuco, `jay`=gaio, `eagle`=águia), `logo.svg` e `icon-dark.svg`; `public/icon.svg`: ícone da PWA (falta PNG 192/512 e apple-touch-icon).
+- `src/birds/`: SVGs das aves (`hoopoe`=poupa, `sparrow`=pardal, `kingfisher`=guarda-rios, `magpie`=pega-rabuda, `stork`=cegonha, `hen`=galinha, `owl`=mocho, `bee-eater`=abelharuco, `jay`=gaio, `eagle`=águia), `logo.svg` e `icon-dark.svg`; `public/icon.svg`: ícone da PWA; os PNG (`icon-192`, `icon-512`, `icon-maskable-512`, `apple-touch-icon`) são gerados a partir dele e estão no manifest.
 
 ## Conteúdo da pasta
 
