@@ -51,3 +51,10 @@ export async function restoreBackup(backup: Backup): Promise<void> {
     ])
   })
 }
+
+/** Erases everything stored on the device, in one transaction, so the app starts again from Começar. */
+export async function resetAllData(): Promise<void> {
+  await db.transaction('rw', db.tables, async () => {
+    await Promise.all(db.tables.map((table) => table.clear()))
+  })
+}

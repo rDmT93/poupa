@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { backupFileName, parseBackup, type Backup } from '../calc/backup'
 import { formatEuros, parseEuros } from '../calc/money'
-import { createBackup, markBackupDone, readLastBackup, restoreBackup } from '../data/backup'
+import { createBackup, markBackupDone, readLastBackup, resetAllData, restoreBackup } from '../data/backup'
 import { db } from '../data/db'
 import { backupErrors, fullDay } from '../text/pt'
 import './Settings.css'
@@ -11,6 +11,7 @@ interface Props {
   income: number
   onSaveIncome: (income: number) => Promise<void>
   onRestored: () => Promise<void>
+  onReset: () => void
   onClose: () => void
   notify: (message: string) => void
 }
@@ -35,12 +36,13 @@ function download(fileName: string, text: string) {
   URL.revokeObjectURL(url)
 }
 
-export default function Settings({ today, income, onSaveIncome, onRestored, onClose, notify }: Props) {
+export default function Settings({ today, income, onSaveIncome, onRestored, onReset, onClose, notify }: Props) {
   const [incomeText, setIncomeText] = useState(formatEuros(income).replace(/[.€\s]|\u00a0/g, ''))
   const [lastBackup, setLastBackup] = useState<string | null>(null)
   const [incoming, setIncoming] = useState<Backup | null>(null) // a valid file waiting for confirmation
   const [problem, setProblem] = useState<string | null>(null)
   const [current, setCurrent] = useState({ transactions: 0, bills: 0, goals: 0, budgets: 0 })
+  const [confirmReset, setConfirmReset] = useState(false)
   const fileInput = useRef<HTMLInputElement>(null)
 
   const newIncome = parseEuros(incomeText)
@@ -80,6 +82,11 @@ export default function Settings({ today, income, onSaveIncome, onRestored, onCl
     await onRestored()
     notify('Cópia reposta')
     onClose()
+  }
+
+  async function reset() {
+    await resetAllData()
+    onReset()
   }
 
   return (
@@ -151,6 +158,28 @@ export default function Settings({ today, income, onSaveIncome, onRestored, onCl
             </div>
           )}
         </div>
+      </section>
+
+      <section>
+        <h2>Apagar tudo</h2>
+        <p>
+          Apaga todos os movimentos, contas fixas, objetivos e orçamentos, e o rendimento, e volta ao início. Só
+          afeta este aparelho.
+        </p>
+        {!confirmReset ? (
+          <button type="button" className="settings-secondary" onClick={() => setConfirmReset(true)}>
+            Apagar todos os dados
+          </button>
+        ) : (
+          <div className="settings-confirm" role="alert">
+            <p>
+              Isto <strong>apaga tudo o que tens agora</strong> ({countText(current.transactions, current.bills, current.goals, current.budgets)}) e
+              não dá para anular. Se quiseres guardá-los, exporta uma cópia primeiro.
+            </p>
+            <button type="button" className="settings-danger" onClick={() => void reset()}>Sim, apagar tudo</button>
+            <button type="button" className="settings-secondary" onClick={() => setConfirmReset(false)}>Não apagar</button>
+          </div>
+        )}
       </section>
     </div>
   )

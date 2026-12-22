@@ -139,6 +139,11 @@ export default function App() {
             setSetup(updated)
           }}
           onRestored={async () => setSetup(await readSetup())}
+          onReset={() => {
+            setSettingsOpen(false)
+            setTab('today')
+            setSetup(null)
+          }}
           onClose={() => setSettingsOpen(false)}
           notify={setToast}
         />
