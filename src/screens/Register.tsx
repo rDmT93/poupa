@@ -4,6 +4,7 @@ import { pressKey, rawToCents } from '../calc/keypad'
 import { formatEuros } from '../calc/money'
 import { incomeCategories, type Category } from '../data/categories'
 import { playBillSound } from '../audio/bill-sound'
+import { playBirdSound } from '../audio/bird-sound'
 import { addBill } from '../data/bills'
 import { addTransaction } from '../data/transactions'
 import BillForm from './BillForm'
@@ -80,6 +81,7 @@ export default function Register({ today, base, entries, expenseCats, onClose, o
   async function save() {
     if (amount <= 0 || saving) return
     setSaving(true)
+    void playBirdSound(bird) // the call of the bird shown for this movement (none for the hoopoe)
     await addTransaction({ type, amount, date, category, note: note.trim() || undefined })
     onSaved(type)
   }

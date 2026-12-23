@@ -139,7 +139,7 @@ export default function Settings({ today, income, onSaveIncome, onRestored, onRe
           <span>Sons da app</span>
           <span className="settings-switch-state">{sound ? 'Ligado' : 'Desligado'}</span>
         </button>
-        <p className="settings-credit">O canto da poupa ao abrir e o bater de bico da cegonha ao criar uma conta fixa.</p>
+        <p className="settings-credit">O canto da poupa ao abrir, o bater de bico da cegonha ao criar uma conta fixa e a ave de cada despesa ao guardá-la (pardal, guarda-rios ou pega-rabuda) e a galinha ao guardar uma entrada.</p>
         <button type="button" className="settings-secondary" onClick={() => setCreditsOpen(true)}>Créditos dos sons</button>
       </section>
 

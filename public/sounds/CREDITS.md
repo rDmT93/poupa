@@ -23,3 +23,39 @@ spectral subtraction, everything below about 800 Hz removed and a gate that lets
 short fade in/out, volume normalised, converted from stereo WAV to mono MP3.
 
 Non-commercial use only. This license applies to the audio file, not to the app's code.
+
+`sparrow.mp3`: House Sparrow (*Passer domesticus*), call, recording XC1152146 by Philippe Grange,
+La Roche-sur-Yon (Vendée), France, 2026-07-02.
+Source: https://xeno-canto.org/1152146
+License: CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/), public domain, no attribution required.
+
+Changes made: trimmed to one 0.45 s chirp (from a 19.6 s recording), band-pass 1.8 to 6.5 kHz, strong spectral subtraction of
+the background, a gate that closes right after the chirp, short fade in/out, volume normalised, mono MP3.
+
+`kingfisher.mp3`: Common Kingfisher (*Alcedo atthis*), flight call, recording XC903003 by Teet Sirotkin,
+Urga (Lankaran), Azerbaijan, 2024-04-25.
+Source: https://xeno-canto.org/903003
+License: Creative Commons Attribution-NonCommercial-ShareAlike 4.0
+(https://creativecommons.org/licenses/by-nc-sa/4.0/).
+
+Changes made: trimmed to the 0.65 s whistle (the recording is 2.5 s), light spectral subtraction, cut below about 250 Hz,
+short fade in/out, volume normalised, re-encoded as mono MP3. Non-commercial use only.
+
+`magpie.mp3`: Eurasian Magpie (*Pica pica*), call, recording XC1166972 by Johannes Worona,
+Frankfurt am Main, Germany, 2026-08-03.
+Source: https://xeno-canto.org/1166972
+License: Creative Commons Attribution-NonCommercial-ShareAlike 4.0
+(https://creativecommons.org/licenses/by-nc-sa/4.0/).
+
+Changes made: trimmed to the 1.35 s call (the recording is 2.3 s), light spectral subtraction, cut below about 250 Hz,
+short fade in/out, volume normalised, re-encoded as mono MP3. Non-commercial use only.
+
+`hen.mp3`: Red Junglefowl / domestic chicken (*Gallus gallus*), call (clucking), recording XC978471 by Chi-Hsuan Shao,
+Singapore Botanic Gardens, Singapore, 2025-03-02.
+Source: https://xeno-canto.org/978471
+License: Creative Commons Attribution-NonCommercial-ShareAlike 4.0
+(https://creativecommons.org/licenses/by-nc-sa/4.0/).
+
+Changes made: trimmed to 1.65 s of clucking (from a 127 s, 96 kHz stereo recording), downsampled to 48 kHz mono, spectral
+subtraction, band 250 Hz to 9 kHz, a gate that closes between the clucks, short fade in/out, volume normalised, re-encoded
+as mono MP3. Non-commercial use only.

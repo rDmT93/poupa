@@ -1,7 +1,8 @@
 import { useEffect } from 'react'
 import './Credits.css'
 
-const license = { name: 'CC BY-NC-SA 4.0', url: 'https://creativecommons.org/licenses/by-nc-sa/4.0/' }
+const BY_NC_SA = { name: 'CC BY-NC-SA 4.0', url: 'https://creativecommons.org/licenses/by-nc-sa/4.0/' }
+const CC0 = { name: 'CC0 (domínio público)', url: 'https://creativecommons.org/publicdomain/zero/1.0/' }
 
 const sounds = [
   {
@@ -11,6 +12,7 @@ const sounds = [
     url: 'https://xeno-canto.org/659749',
     author: 'Olivier Swift',
     place: 'Arboussols (Pirenéus Orientais), França, 2021',
+    license: BY_NC_SA,
   },
   {
     title: 'Bater de bico da cegonha-branca',
@@ -19,6 +21,43 @@ const sounds = [
     url: 'https://xeno-canto.org/1103877',
     author: 'Petter Westberg',
     place: 'Fulltofta (Hörby), Suécia, 2026',
+    license: BY_NC_SA,
+  },
+  {
+    title: 'Piar do pardal',
+    when: 'toca ao guardar uma despesa que fica dentro do limite do pardal',
+    code: 'XC1152146',
+    url: 'https://xeno-canto.org/1152146',
+    author: 'Philippe Grange',
+    place: 'La Roche-sur-Yon, França, 2026',
+    license: CC0,
+  },
+  {
+    title: 'Assobio do guarda-rios',
+    when: 'toca ao guardar uma despesa dentro da folga do dia',
+    code: 'XC903003',
+    url: 'https://xeno-canto.org/903003',
+    author: 'Teet Sirotkin',
+    place: 'Lankaran, Azerbaijão, 2024',
+    license: BY_NC_SA,
+  },
+  {
+    title: 'Cacarejar da galinha',
+    when: 'toca ao guardar uma entrada',
+    code: 'XC978471',
+    url: 'https://xeno-canto.org/978471',
+    author: 'Chi-Hsuan Shao',
+    place: 'Jardim Botânico de Singapura, 2025',
+    license: BY_NC_SA,
+  },
+  {
+    title: 'Chacarejar da pega-rabuda',
+    when: 'toca ao guardar uma despesa acima da folga do dia',
+    code: 'XC1166972',
+    url: 'https://xeno-canto.org/1166972',
+    author: 'Johannes Worona',
+    place: 'Frankfurt, Alemanha, 2026',
+    license: BY_NC_SA,
   },
 ]
 
@@ -35,7 +74,7 @@ export default function Credits({ onClose }: { onClose: () => void }) {
         <h1>Créditos</h1>
         <button type="button" onClick={onClose}>Fechar</button>
       </div>
-      <p>Os sons da app são gravações de aves do xeno-canto, editadas para a Poupa.</p>
+      <p>Os sons da app são gravações de aves do xeno-canto, editadas para a Poupa. Nas licenças com "NC", o uso é só não comercial.</p>
       <ul>
         {sounds.map((s) => (
           <li key={s.code}>
@@ -45,14 +84,14 @@ export default function Credits({ onClose }: { onClose: () => void }) {
               Gravação{' '}
               <a href={s.url} target="_blank" rel="noopener noreferrer">{s.code}</a> de {s.author} (xeno-canto), {s.place}.
               Licença{' '}
-              <a href={license.url} target="_blank" rel="noopener noreferrer">{license.name}</a>.
+              <a href={s.license.url} target="_blank" rel="noopener noreferrer">{s.license.name}</a>.
             </p>
             <p>Foi cortada, limpa de ruído e ajustada para esta app.</p>
           </li>
         ))}
       </ul>
       <p className="credits-note">
-        As licenças aplicam-se aos ficheiros de som, não ao código da app, e permitem só uso não comercial.
+        As licenças aplicam-se aos ficheiros de som, não ao código da app.
       </p>
     </div>
   )
