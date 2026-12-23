@@ -11,6 +11,8 @@ export interface Transaction {
   date: string // YYYY-MM-DD
   category?: string
   note?: string
+  /** added by the app (the monthly income), not typed by the user */
+  auto?: true
 }
 
 export interface Setting {

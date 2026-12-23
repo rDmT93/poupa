@@ -35,6 +35,9 @@ export function recentDays(today: string, count: number): { iso: string; label: 
   })
 }
 
+/** Note of the income entry the app adds every month. */
+export const monthlyIncomeNote = 'Rendimento do mês'
+
 export const birdNames: Record<BirdId, string> = {
   hoopoe: 'Poupa',
   sparrow: 'Pardal',

@@ -30,6 +30,24 @@ describe('backup round trip', () => {
     }
   })
 
+  it('keeps the automatic monthly income entries and the last month handled', () => {
+    const auto = [{ type: 'income' as const, amount: 145000, date: '2026-12-22', category: 'salary', note: 'Rendimento do mês', auto: true as const }]
+    const text = JSON.stringify(buildBackup({ ...setup, incomeAddedThrough: '2026-12' }, auto, bills, payments, goals, deposits, budgets, closings, new Date('2026-12-22T10:00:00Z')))
+    const result = parseBackup(text)
+    expect(result.ok).toBe(true)
+    if (result.ok) {
+      expect(result.backup.setup).toEqual({ ...setup, incomeAddedThrough: '2026-12' })
+      expect(result.backup.transactions).toEqual(auto)
+    }
+  })
+
+  it('rejects a bad marker or a bad auto flag', () => {
+    const base = JSON.parse(JSON.stringify(buildBackup(setup, transactions, bills, payments, goals, deposits, budgets, closings, new Date())))
+    expect(parseBackup(JSON.stringify({ ...base, setup: { ...setup, incomeAddedThrough: '2026-13' } })).ok).toBe(false)
+    expect(parseBackup(JSON.stringify({ ...base, setup: { ...setup, incomeAddedThrough: 5 } })).ok).toBe(false)
+    expect(parseBackup(JSON.stringify({ ...base, transactions: [{ ...transactions[0], auto: 'yes' }] })).ok).toBe(false)
+  })
+
   it('names the file after the day', () => {
     expect(backupFileName('2026-12-22')).toBe('poupa-copia-2026-12-22.json')
   })

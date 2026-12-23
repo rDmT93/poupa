@@ -1,11 +1,13 @@
 import { buildBackup, type Backup, type BackupBill, type BackupBudget, type BackupClosing, type BackupDeposit, type BackupGoal, type BackupPayment } from '../calc/backup'
 import { db } from './db'
+import { readIncomeAddedThrough } from './monthlyIncome'
 import { readSetup } from './settings'
 
 /** Everything stored on the device, ready to be written to a file. */
 export async function createBackup(now = new Date()): Promise<Backup> {
   const setup = await readSetup()
   if (!setup) throw new Error('Nothing to back up yet')
+  const incomeAddedThrough = (await readIncomeAddedThrough()) ?? undefined
   const [transactions, bills, payments, goals, deposits, budgets, closings] = await Promise.all([
     db.transactions.orderBy('date').toArray(),
     db.bills.toArray(),
@@ -16,7 +18,7 @@ export async function createBackup(now = new Date()): Promise<Backup> {
     db.closings.toArray(),
   ])
   return buildBackup(
-    { income: setup.income, startDate: setup.startDate },
+    { income: setup.income, startDate: setup.startDate, incomeAddedThrough },
     transactions,
     bills as BackupBill[],
     payments as BackupPayment[],
@@ -52,6 +54,9 @@ export async function restoreBackup(backup: Backup): Promise<void> {
       { key: 'income', value: backup.setup.income },
       { key: 'startDate', value: backup.setup.startDate },
     ])
+    // an older file has no marker: the app then adds the monthly income entries the file lacks
+    if (backup.setup.incomeAddedThrough) await db.settings.put({ key: 'incomeAddedThrough', value: backup.setup.incomeAddedThrough })
+    else await db.settings.delete('incomeAddedThrough')
   })
 }
 

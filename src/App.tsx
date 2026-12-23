@@ -11,6 +11,7 @@ import type { Entry } from './calc/budget'
 import { closeMonth } from './data/closings'
 import { db } from './data/db'
 import { advanceDays, getSimulation, loadSimulation, resetSimulation, subscribeSimulation } from './data/simulation'
+import { addMonthlyIncome, syncMonthlyIncome } from './data/monthlyIncome'
 import { readSetup, saveSetup, type Setup } from './data/settings'
 import { transactionsOfMonth } from './data/transactions'
 import { longDate } from './text/pt'
@@ -88,6 +89,11 @@ export default function App() {
   useEffect(() => {
     readSetup().then(setSetup)
   }, [])
+
+  // the monthly income becomes an income entry of every month (also the new one when the day passes midnight)
+  useEffect(() => {
+    if (setup) void addMonthlyIncome(setup, today)
+  }, [setup, today])
 
   useEffect(() => {
     if (!toast) return
@@ -199,6 +205,7 @@ export default function App() {
           onSaveIncome={async (income) => {
             const updated = { ...setup, income }
             await saveSetup(updated)
+            await syncMonthlyIncome(today, income)
             setSetup(updated)
           }}
           onRestored={async () => setSetup(await readSetup())}

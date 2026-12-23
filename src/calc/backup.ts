@@ -11,6 +11,7 @@ export interface BackupTransaction {
   date: string // YYYY-MM-DD
   category?: string
   note?: string
+  auto?: true // the monthly income the app added by itself
 }
 
 export type BackupBill = Required<Pick<Bill, 'id'>> & Omit<Bill, 'id'>
@@ -27,7 +28,8 @@ export interface Backup {
   app: 'poupa'
   version: 7
   exportedAt: string // ISO timestamp
-  setup: { income: number; startDate: string }
+  /** `incomeAddedThrough`: last month whose automatic income entry was handled (so a deleted one does not come back) */
+  setup: { income: number; startDate: string; incomeAddedThrough?: string }
   transactions: BackupTransaction[]
   bills: BackupBill[]
   payments: BackupPayment[]
@@ -55,13 +57,14 @@ export function buildBackup(
     app: 'poupa',
     version: 7,
     exportedAt: now.toISOString(),
-    setup: { income: setup.income, startDate: setup.startDate },
+    setup: { income: setup.income, startDate: setup.startDate, ...(setup.incomeAddedThrough ? { incomeAddedThrough: setup.incomeAddedThrough } : {}) },
     transactions: transactions.map((t) => ({
       type: t.type,
       amount: t.amount,
       date: t.date,
       ...(t.category ? { category: t.category } : {}),
       ...(t.note ? { note: t.note } : {}),
+      ...(t.auto ? { auto: true as const } : {}),
     })),
     bills: bills.map((b) => ({
       id: b.id, name: b.name, kind: b.kind, amount: b.amount, invoices: b.invoices,
@@ -198,6 +201,9 @@ export function parseBackup(text: string): ParseResult {
   const setup = file.setup
   if (!isObject(setup) || !isCents(setup.income) || !isValidISODate(setup.startDate)) return { ok: false, error: 'setup' }
 
+  const through = setup.incomeAddedThrough
+  if (through !== undefined && !(typeof through === 'string' && /^\d{4}-\d{2}$/.test(through) && isValidISODate(`${through}-01`))) return { ok: false, error: 'setup' }
+
   const list = file.transactions
   if (!Array.isArray(list) || list.length > MAX_ITEMS) return { ok: false, error: 'transactions' }
   const transactions: BackupTransaction[] = []
@@ -208,7 +214,8 @@ export function parseBackup(text: string): ParseResult {
       !isCents(raw.amount) ||
       !isValidISODate(raw.date) ||
       !optionalText(raw.category, 40) ||
-      !optionalText(raw.note, 200)
+      !optionalText(raw.note, 200) ||
+      (raw.auto !== undefined && raw.auto !== true)
     ) {
       return { ok: false, error: 'transactions' }
     }
@@ -218,6 +225,7 @@ export function parseBackup(text: string): ParseResult {
       date: raw.date,
       ...(raw.category ? { category: raw.category as string } : {}),
       ...(raw.note ? { note: raw.note as string } : {}),
+      ...(raw.auto === true ? { auto: true as const } : {}),
     })
   }
 
@@ -281,7 +289,7 @@ export function parseBackup(text: string): ParseResult {
       app: 'poupa',
       version: 7,
       exportedAt: typeof file.exportedAt === 'string' ? file.exportedAt : '',
-      setup: { income: setup.income, startDate: setup.startDate },
+      setup: { income: setup.income, startDate: setup.startDate, ...(typeof through === 'string' ? { incomeAddedThrough: through } : {}) },
       transactions,
       bills,
       payments,
