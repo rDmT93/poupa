@@ -6,7 +6,7 @@ unless the user turned it off in Settings.
  * it waits for the first tap or key press.
  */
 
-import { readStartupSound } from '../data/settings'
+import { readSound } from '../data/settings'
 
 const SOUND_URL = `${import.meta.env.BASE_URL}sounds/hoopoe.mp3`
 const VOLUME = 0.7
@@ -16,7 +16,7 @@ let started = false
 export async function playStartupSound(): Promise<void> {
   if (started) return
   started = true
-  if (!(await readStartupSound())) return
+  if (!(await readSound())) return
 
   const audio = new Audio(SOUND_URL)
   audio.volume = VOLUME

@@ -4,13 +4,13 @@
  * unless the user turned it off in Settings. It runs from a tap, so the browser allows the sound.
  */
 
-import { readBillSound } from '../data/settings'
+import { readSound } from '../data/settings'
 
 const SOUND_URL = `${import.meta.env.BASE_URL}sounds/stork.mp3`
 const VOLUME = 0.7
 
 export async function playBillSound(): Promise<void> {
-  if (!(await readBillSound())) return
+  if (!(await readSound())) return
   const audio = new Audio(SOUND_URL)
   audio.volume = VOLUME
   audio.loop = false

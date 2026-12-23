@@ -3,9 +3,10 @@ import { backupFileName, parseBackup, type Backup } from '../calc/backup'
 import { formatEuros, parseEuros } from '../calc/money'
 import { createBackup, markBackupDone, readLastBackup, resetAllData, restoreBackup } from '../data/backup'
 import { db } from '../data/db'
-import { readBillSound, readStartupSound, saveBillSound, saveStartupSound } from '../data/settings'
+import { readSound, saveSound } from '../data/settings'
 import { getSimulation, setSimulationEnabled, subscribeSimulation } from '../data/simulation'
 import { backupErrors, fullDay } from '../text/pt'
+import Credits from './Credits'
 import './Settings.css'
 
 interface Props {
@@ -46,7 +47,7 @@ export default function Settings({ today, income, onSaveIncome, onRestored, onRe
   const [current, setCurrent] = useState({ transactions: 0, bills: 0, goals: 0, budgets: 0 })
   const [confirmReset, setConfirmReset] = useState(false)
   const [sound, setSound] = useState(true)
-  const [billSound, setBillSound] = useState(true)
+  const [creditsOpen, setCreditsOpen] = useState(false)
   const simulation = useSyncExternalStore(subscribeSimulation, getSimulation)
   const fileInput = useRef<HTMLInputElement>(null)
 
@@ -54,16 +55,15 @@ export default function Settings({ today, income, onSaveIncome, onRestored, onRe
 
   useEffect(() => {
     readLastBackup().then(setLastBackup)
-    readStartupSound().then(setSound)
-    readBillSound().then(setBillSound)
+    readSound().then(setSound)
     Promise.all([db.transactions.count(), db.bills.count(), db.goals.count(), db.budgets.count()]).then(([transactions, bills, goals, budgets]) => setCurrent({ transactions, bills, goals, budgets }))
   }, [])
 
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && !creditsOpen && onClose() // Esc closes the credits first
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [onClose])
+  }, [onClose, creditsOpen])
 
   async function exportBackup() {
     const backup = await createBackup()
@@ -132,40 +132,15 @@ export default function Settings({ today, income, onSaveIncome, onRestored, onRe
           aria-checked={sound}
           className="settings-switch"
           onClick={async () => {
-            await saveStartupSound(!sound)
+            await saveSound(!sound)
             setSound(!sound)
           }}
         >
-          <span>Canto da poupa ao abrir</span>
+          <span>Sons da app</span>
           <span className="settings-switch-state">{sound ? 'Ligado' : 'Desligado'}</span>
         </button>
-        <button
-          type="button"
-          role="switch"
-          aria-checked={billSound}
-          className="settings-switch"
-          onClick={async () => {
-            await saveBillSound(!billSound)
-            setBillSound(!billSound)
-          }}
-        >
-          <span>Bater de bico da cegonha ao criar uma conta fixa</span>
-          <span className="settings-switch-state">{billSound ? 'Ligado' : 'Desligado'}</span>
-        </button>
-        <p className="settings-credit">
-          Canto da poupa: gravação{' '}
-          <a href="https://xeno-canto.org/659749" target="_blank" rel="noopener noreferrer">XC659749</a> de Olivier Swift
-          (xeno-canto), licença{' '}
-          <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-NC-SA 4.0</a>.
-          Foi cortada, limpa de ruído e ajustada para esta app.
-        </p>
-        <p className="settings-credit">
-          Bater de bico da cegonha-branca: gravação{' '}
-          <a href="https://xeno-canto.org/1103877" target="_blank" rel="noopener noreferrer">XC1103877</a> de Petter Westberg
-          (xeno-canto), Fulltofta (Suécia), 2026, licença{' '}
-          <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-NC-SA 4.0</a>.
-          Foi cortada, limpa de ruído e ajustada para esta app.
-        </p>
+        <p className="settings-credit">O canto da poupa ao abrir e o bater de bico da cegonha ao criar uma conta fixa.</p>
+        <button type="button" className="settings-secondary" onClick={() => setCreditsOpen(true)}>Créditos dos sons</button>
       </section>
 
       <section>
@@ -251,6 +226,7 @@ export default function Settings({ today, income, onSaveIncome, onRestored, onRe
           </div>
         )}
       </section>
+      {creditsOpen && <Credits onClose={() => setCreditsOpen(false)} />}
     </div>
   )
 }

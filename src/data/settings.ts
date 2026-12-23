@@ -19,20 +19,17 @@ export async function saveSetup(setup: Setup): Promise<void> {
   ])
 }
 
-/** Whether the hoopoe call plays when the app opens. On unless the user turned it off. */
-export async function readStartupSound(): Promise<boolean> {
+/**
+ * Whether the app's sounds play (the hoopoe call when it opens, the stork when a fixed bill is created).
+ * One switch for all of them; on unless the user turned it off. Older installs saved the hoopoe's own
+ * switch under `startupSound`, which still counts until the new one is saved.
+ */
+export async function readSound(): Promise<boolean> {
+  const current = await db.settings.get('sound')
+  if (current) return current.value !== false
   return (await db.settings.get('startupSound'))?.value !== false
 }
 
-export async function saveStartupSound(on: boolean): Promise<void> {
-  await db.settings.put({ key: 'startupSound', value: on })
-}
-
-/** Whether the stork sound plays when a fixed bill is created. On unless the user turned it off. */
-export async function readBillSound(): Promise<boolean> {
-  return (await db.settings.get('billSound'))?.value !== false
-}
-
-export async function saveBillSound(on: boolean): Promise<void> {
-  await db.settings.put({ key: 'billSound', value: on })
+export async function saveSound(on: boolean): Promise<void> {
+  await db.settings.put({ key: 'sound', value: on })
 }
