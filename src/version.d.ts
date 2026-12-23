@@ -1,0 +1,2 @@
+/** Short id of the commit this build comes from (set in vite.config.ts). */
+declare const __APP_VERSION__: string

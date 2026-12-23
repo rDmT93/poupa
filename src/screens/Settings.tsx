@@ -226,6 +226,7 @@ export default function Settings({ today, income, onSaveIncome, onRestored, onRe
           </div>
         )}
       </section>
+      <p className="settings-credit">Versão {__APP_VERSION__}</p>
       {creditsOpen && <Credits onClose={() => setCreditsOpen(false)} />}
     </div>
   )
