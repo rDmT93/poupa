@@ -23,3 +23,4 @@
 .movements-static + .movements-static { border-top: 1px solid var(--plumage); }
 .movements-end { display: flex; align-items: center; gap: 10px; flex: none; }
 .movements-end img { width: 30px; height: 30px; }
+.movements-summary { min-height: 32px; padding: 0; border: 0; background: none; color: var(--cinnamon); font: 600 14px var(--font-body); text-decoration: underline; cursor: pointer; }

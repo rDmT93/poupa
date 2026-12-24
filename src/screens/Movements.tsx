@@ -14,6 +14,7 @@ import type { Transaction } from '../data/db'
 import { allTransactions, deleteTransaction, restoreTransaction, updateTransaction } from '../data/transactions'
 import { dayGroupLabel } from '../text/pt'
 import EditTransaction from './EditTransaction'
+import Summary from './Summary'
 import './Movements.css'
 
 interface Props {
@@ -47,6 +48,7 @@ export default function Movements({ today, base, entries, startDate, bills, paym
   const categoryLabel = (t: Transaction) => [...expenseCats, ...incomeCategories].find((c) => c.id === t.category)?.label
   const [kind, setKind] = useState<Kind>('all')
   const [editing, setEditing] = useState<Transaction | null>(null)
+  const [summaryOpen, setSummaryOpen] = useState(false)
   const [deleted, setDeleted] = useState<Transaction | null>(null) // last deleted, for "Anular"
 
   const all = useLiveQuery(allTransactions, []) ?? []
@@ -140,7 +142,10 @@ export default function Movements({ today, base, entries, startDate, bills, paym
   return (
     <div className="movements">
       <header>
-        <h1>Movimentos</h1>
+        <div>
+          <h1>Movimentos</h1>
+          <button type="button" className="movements-summary" onClick={() => setSummaryOpen(true)}>Resumo do mês e comparação</button>
+        </div>
         <img src={swallow} alt="" />
       </header>
       <div className="movements-tabs">
@@ -241,6 +246,8 @@ export default function Movements({ today, base, entries, startDate, bills, paym
           </section>
         )
       })}
+
+      {summaryOpen && <Summary today={today} startDate={startDate} expenseCats={expenseCats} onClose={() => setSummaryOpen(false)} />}
 
       {editing && (
         <EditTransaction

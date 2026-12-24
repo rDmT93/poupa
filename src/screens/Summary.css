@@ -1,0 +1,23 @@
+.summary { position: fixed; inset: 0; z-index: 25; background: var(--plumage); display: flex; flex-direction: column; gap: 14px; padding: 18px 20px 28px; max-width: 480px; margin: 0 auto; overflow-y: auto; }
+@media (min-width: 900px) { .summary { inset: 24px 0; border-radius: 24px; box-shadow: 0 0 0 100vmax rgba(36, 26, 23, 0.45); } }
+.summary-top { display: flex; justify-content: space-between; align-items: center; }
+.summary-top h1 { font-size: 30px; letter-spacing: -0.02em; }
+.summary-top button { min-height: 44px; padding: 0 4px; border: 0; background: transparent; color: var(--cinnamon); font: 600 15px var(--font-body); cursor: pointer; }
+.summary-month { display: flex; justify-content: space-between; align-items: center; background: var(--card); border-radius: 14px; padding: 4px; }
+.summary-month strong { font: 700 18px var(--font-heading); }
+.summary-month button { width: 48px; height: 44px; border: 0; border-radius: 10px; background: transparent; font-size: 24px; color: var(--wing); cursor: pointer; }
+.summary-month button:disabled { opacity: 0.3; cursor: default; }
+.summary-empty { color: var(--text-secondary); margin: 0; }
+.summary-totals { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.summary-totals > div { background: var(--sky); border-radius: 16px; padding: 14px 16px; display: flex; flex-direction: column; gap: 2px; }
+.summary-totals span { font-size: 14px; color: #55483F; }
+.summary-totals strong { font: 700 26px var(--font-heading); letter-spacing: -0.02em; }
+.summary-compare { margin: 0; font-weight: 600; }
+.summary-extra { margin: 0; display: flex; flex-direction: column; gap: 2px; color: var(--text-secondary); font-size: 14px; }
+.summary h2 { font-size: 18px; margin-top: 4px; }
+.summary-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.summary-list li { background: var(--card); border-radius: 16px; padding: 12px 16px; display: flex; flex-direction: column; gap: 6px; }
+.summary-row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.summary-bar { height: 8px; border-radius: 4px; background: var(--button-secondary); overflow: hidden; }
+.summary-bar span { display: block; height: 100%; border-radius: 4px; background: var(--crest); }
+.summary-list small { color: var(--text-secondary); font-size: 13px; }
