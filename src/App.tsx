@@ -1,5 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { useEffect, useState, useSyncExternalStore } from 'react'
+import { useEffect, useState, useSyncExternalStore, type ReactNode } from 'react'
 import './App.css'
 import { playStartupSound } from './audio/startup-sound'
 import { monthOf, todayISO } from './calc/dates'
@@ -26,12 +26,18 @@ import Settings from './screens/Settings'
 import Start from './screens/Start'
 import Today from './screens/Today'
 
+const icon = (paths: ReactNode) => (
+  <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    {paths}
+  </svg>
+)
+
 const tabs = [
-  { id: 'today', label: 'Hoje' },
-  { id: 'movements', label: 'Movimentos' },
-  { id: 'fixed-bills', label: 'Contas fixas' },
-  { id: 'budgets', label: 'Orçamentos' },
-  { id: 'goals', label: 'Objetivos' },
+  { id: 'today', label: 'Hoje', icon: icon(<><path d="M4 11.500 12 4l8 7.500V20H4z" /><path d="M10 20v-5h4v5" /></>) },
+  { id: 'movements', label: 'Movimentos', icon: icon(<><path d="M9 6h11M9 12h11M9 18h11" /><circle cx="4.500" cy="6" r="1" /><circle cx="4.500" cy="12" r="1" /><circle cx="4.500" cy="18" r="1" /></>) },
+  { id: 'fixed-bills', label: 'Contas fixas', icon: icon(<><rect x="4" y="5" width="16" height="15" rx="2" /><path d="M4 10h16M8 3v4M16 3v4" /></>) },
+  { id: 'budgets', label: 'Orçamentos', icon: icon(<><path d="M12 3v9h9" /><path d="M20.500 15A9 9 0 1 1 9 3.500" /></>) },
+  { id: 'goals', label: 'Objetivos', icon: icon(<><circle cx="12" cy="12" r="9" /><circle cx="12" cy="12" r="5" /><circle cx="12" cy="12" r="1" /></>) },
 ] as const
 type TabId = (typeof tabs)[number]['id']
 /** Tabs whose + button opens their own form instead of the register sheet. */
@@ -227,7 +233,8 @@ export default function App() {
       <nav aria-label="Principal">
         {tabs.map((t) => (
           <button key={t.id} aria-current={t.id === tab ? 'page' : undefined} onClick={() => { setAdding(false); setTab(t.id) }}>
-            {t.label}
+            {t.icon}
+            <span>{t.label}</span>
           </button>
         ))}
       </nav>
