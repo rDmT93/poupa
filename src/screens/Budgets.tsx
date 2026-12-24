@@ -13,11 +13,19 @@ interface Props {
   today: string
   budgets: Budget[]
   entries: Entry[] // this month's transactions
+  adding: boolean
+  onAddingChange: (adding: boolean) => void
   notify: (message: string) => void
 }
 
-export default function Budgets({ today, budgets, entries, notify }: Props) {
-  const [form, setForm] = useState<{ budget?: Budget } | null>(null)
+export default function Budgets({ adding, onAddingChange, today, budgets, entries, notify }: Props) {
+  const [picked, setPicked] = useState<{ budget?: Budget } | null>(null)
+  // the + button of the shell asks for a new item through `adding`
+  const form = adding ? {} : picked
+  const setForm = (next: { budget?: Budget } | null) => {
+    setPicked(next)
+    if (!next) onAddingChange(false)
+  }
 
   const rows = budgetRows(budgets, entries, today)
   const { limit, left } = budgetTotals(rows)

@@ -14,12 +14,20 @@ interface Props {
   today: string
   bills: Bill[]
   payments: Payment[]
+  adding: boolean
+  onAddingChange: (adding: boolean) => void
   notify: (message: string) => void
 }
 
-export default function FixedBills({ today, bills, payments, notify }: Props) {
+export default function FixedBills({ adding, onAddingChange, today, bills, payments, notify }: Props) {
   const [paying, setPaying] = useState<DueItem | null>(null)
-  const [form, setForm] = useState<{ bill?: Bill } | null>(null)
+  const [picked, setPicked] = useState<{ bill?: Bill } | null>(null)
+  // the + button of the shell asks for a new item through `adding`
+  const form = adding ? {} : picked
+  const setForm = (next: { bill?: Bill } | null) => {
+    setPicked(next)
+    if (!next) onAddingChange(false)
+  }
 
   const month = monthOf(today)
   const monthName = monthsLong[monthIndexOf(today)]

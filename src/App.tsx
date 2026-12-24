@@ -34,6 +34,8 @@ const tabs = [
   { id: 'goals', label: 'Objetivos' },
 ] as const
 type TabId = (typeof tabs)[number]['id']
+/** Tabs whose + button opens their own form instead of the register sheet. */
+const addLabel: Partial<Record<TabId, string>> = { 'fixed-bills': 'Adicionar conta fixa', budgets: 'Nova categoria', goals: 'Criar objetivo' }
 
 /** Today's date, refreshed when the app comes back to the foreground (e.g. after midnight). */
 function useToday(): string {
@@ -58,7 +60,8 @@ export default function App() {
   // undefined = loading; null = the user has not started yet
   const [setup, setSetup] = useState<Setup | null | undefined>(undefined)
   const [registering, setRegistering] = useState(false)
-  const [goalCreating, setGoalCreating] = useState(false)
+  // the + button on a screen with its own form (goals, budgets, fixed bills) opens that form
+  const [adding, setAdding] = useState(false)
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [birdsOpen, setBirdsOpen] = useState(false)
   const [toast, setToast] = useState<string | null>(null)
@@ -171,16 +174,16 @@ export default function App() {
         ) : tab === 'movements' ? (
           <Movements today={today} base={base} entries={entries} startDate={setup.startDate} bills={bills} payments={payments} goals={goals} deposits={deposits} expenseCats={expenseCats} />
         ) : tab === 'fixed-bills' ? (
-          <FixedBills today={today} bills={bills} payments={payments} notify={setToast} />
+          <FixedBills adding={adding} onAddingChange={setAdding} today={today} bills={bills} payments={payments} notify={setToast} />
         ) : tab === 'budgets' ? (
-          <Budgets today={today} budgets={budgets} entries={entries} notify={setToast} />
+          <Budgets adding={adding} onAddingChange={setAdding} today={today} budgets={budgets} entries={entries} notify={setToast} />
         ) : tab === 'goals' ? (
-          <Goals creating={goalCreating} onCreatingChange={setGoalCreating} today={today} goals={goals} deposits={deposits} notify={setToast} />
+          <Goals creating={adding} onCreatingChange={setAdding} today={today} goals={goals} deposits={deposits} notify={setToast} />
         ) : (
           <h1>{tabs.find((t) => t.id === tab)!.label}</h1>
         )}
       </main>
-      <button type="button" className="add-button" aria-label={tab === 'goals' ? 'Criar objetivo' : 'Registar'} onClick={() => (tab === 'goals' ? setGoalCreating(true) : setRegistering(true))}>
+      <button type="button" className="add-button" aria-label={addLabel[tab] ?? 'Registar'} onClick={() => (tab in addLabel ? setAdding(true) : setRegistering(true))}>
         <svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round">
           <path d="M12 5v14M5 12h14" />
         </svg>
@@ -223,7 +226,7 @@ export default function App() {
       {toast && <div className="toast" role="status">{toast}</div>}
       <nav aria-label="Principal">
         {tabs.map((t) => (
-          <button key={t.id} aria-current={t.id === tab ? 'page' : undefined} onClick={() => setTab(t.id)}>
+          <button key={t.id} aria-current={t.id === tab ? 'page' : undefined} onClick={() => { setAdding(false); setTab(t.id) }}>
             {t.label}
           </button>
         ))}
