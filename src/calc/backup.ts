@@ -73,7 +73,7 @@ export function buildBackup(
     payments: payments.map((p) => ({ id: p.id, billId: p.billId, month: p.month, amount: p.amount, paidOn: p.paidOn })),
     goals: goals.map((g) => ({
       id: g.id, name: g.name, type: g.type, target: g.target, saved: g.saved, invested: g.invested,
-      monthly: g.monthly, rate: g.rate, bird: g.bird,
+      monthly: g.monthly, rate: g.rate, bird: g.bird, ...(g.debt ? { debt: true as const } : {}),
     })),
     deposits: deposits.map((d) => ({
       id: d.id, goalId: d.goalId, month: d.month, amount: d.amount, ...(d.kind ? { kind: d.kind } : {}), ...(d.date ? { date: d.date } : {}),
@@ -127,7 +127,7 @@ function parsePayment(raw: unknown, billIds: Set<number>): BackupPayment | null 
 
 function parseGoal(raw: unknown): BackupGoal | null {
   if (!isObject(raw)) return null
-  const { id, name, type, target, saved, invested, monthly, rate, bird } = raw
+  const { id, name, type, target, saved, invested, monthly, rate, bird, debt } = raw
   if (
     !isInt(id, 1, 1e9) ||
     typeof name !== 'string' || name.length < 1 || name.length > 60 ||
@@ -136,9 +136,10 @@ function parseGoal(raw: unknown): BackupGoal | null {
     !(type === 'investment' ? isInt(target, 0, 1e11) : isCents(target)) ||
     !isInt(saved, 0, 1e11) || !isInt(invested, 0, 1e11) || !isInt(monthly, 0, 1e11) ||
     typeof rate !== 'number' || !(rate >= 0 && rate <= 100) ||
-    typeof bird !== 'string' || !GOAL_BIRDS.includes(bird as GoalBirdId)
+    typeof bird !== 'string' || !GOAL_BIRDS.includes(bird as GoalBirdId) ||
+    (debt !== undefined && (debt !== true || type !== 'saving'))
   ) return null
-  return { id, name, type, target: target as number, saved, invested, monthly, rate, bird: bird as GoalBirdId }
+  return { id, name, type, target: target as number, saved, invested, monthly, rate, bird: bird as GoalBirdId, ...(debt ? { debt: true as const } : {}) }
 }
 
 function parseDeposit(raw: unknown, goalIds: Set<number>): BackupDeposit | null {

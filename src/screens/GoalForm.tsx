@@ -1,9 +1,8 @@
 import { useState } from 'react'
-import { GOAL_BIRDS, MAX_SAVING_MONTHS, monthlyNeeded, parsePercent, returnsPart, type Goal, type GoalBirdId, type GoalType } from '../calc/goals'
+import { MAX_SAVING_MONTHS, goalBirdFor, monthlyNeeded, parsePercent, returnsPart, type Goal, type GoalType } from '../calc/goals'
 import { daysInMonth } from '../calc/dates'
 import { formatEuros, formatEurosShort, parseEuros } from '../calc/money'
-import { goalBirdImages } from '../birds'
-import { goalBirdNames, monthYearAfter } from '../text/pt'
+import { monthYearAfter } from '../text/pt'
 import './GoalForm.css'
 
 interface Props {
@@ -16,7 +15,6 @@ const types: { id: GoalType; label: string }[] = [
   { id: 'saving', label: 'Poupança' },
   { id: 'investment', label: 'Investimento' },
 ]
-const defaultBird: Record<GoalType, GoalBirdId> = { saving: 'jay', investment: 'eagle' }
 
 export default function GoalForm({ today, onSave }: Props) {
   const [type, setType] = useState<GoalType>('saving')
@@ -26,22 +24,18 @@ export default function GoalForm({ today, onSave }: Props) {
   const [monthlyText, setMonthlyText] = useState('')
   const [rateText, setRateText] = useState('')
   const [months, setMonths] = useState(12)
-  const [bird, setBird] = useState<GoalBirdId>(defaultBird.saving)
+  const [debt, setDebt] = useState(false)
   const [busy, setBusy] = useState(false)
 
   const investing = type === 'investment'
+  const owing = !investing && debt
   const target = parseEuros(targetText) ?? 0
   const have = parseEuros(haveText) ?? 0
-  const rate = parsePercent(rateText)
+  const rate = owing ? 0 : parsePercent(rateText)
   const plan = { target, start: have, ratePct: rate, months }
   const monthly = investing ? (parseEuros(monthlyText) ?? 0) : monthlyNeeded(plan)
   const ready = name.trim() !== '' && (investing ? monthly > 0 : target > 0)
   const perDay = Math.round(monthly / daysInMonth(today))
-
-  function pickType(next: GoalType) {
-    setType(next)
-    setBird(defaultBird[next])
-  }
 
   async function save() {
     if (!ready || busy) return
@@ -53,8 +47,9 @@ export default function GoalForm({ today, onSave }: Props) {
       saved: have,
       invested: investing ? have : 0,
       monthly,
-      rate,
-      bird,
+      rate: owing ? 0 : rate,
+      bird: goalBirdFor(type, owing),
+      ...(owing ? { debt: true as const } : {}),
     })
     setBusy(false)
   }
@@ -63,12 +58,19 @@ export default function GoalForm({ today, onSave }: Props) {
     <div className="goal-form">
       <div className="goal-tabs">
         {types.map((t) => (
-          <button key={t.id} type="button" aria-pressed={type === t.id} onClick={() => pickType(t.id)}>{t.label}</button>
+          <button key={t.id} type="button" aria-pressed={type === t.id} onClick={() => setType(t.id)}>{t.label}</button>
         ))}
       </div>
 
       <label htmlFor="goal-name">Nome</label>
       <input id="goal-name" placeholder={investing ? 'Reforma, longo prazo…' : 'Viagem, portátil, obras…'} value={name} onChange={(e) => setName(e.target.value)} />
+
+      {!investing && (
+        <label className="goal-check">
+          <input type="checkbox" checked={debt} onChange={(e) => setDebt(e.target.checked)} />
+          <span>Esta poupança é uma dívida</span>
+        </label>
+      )}
 
       {investing ? (
         <div className="goal-pair">
@@ -84,18 +86,22 @@ export default function GoalForm({ today, onSave }: Props) {
       ) : (
         <div className="goal-pair">
           <div>
-            <label htmlFor="goal-target">Quanto precisas (€)</label>
+            <label htmlFor="goal-target">{owing ? 'Quanto deves (€)' : 'Quanto precisas (€)'}</label>
             <input id="goal-target" inputMode="decimal" placeholder="0" value={targetText} onChange={(e) => setTargetText(clean(e.target.value))} />
           </div>
           <div>
-            <label htmlFor="goal-have">Já tens poupado (€)</label>
+            <label htmlFor="goal-have">{owing ? 'Já pagaste (€)' : 'Já tens poupado (€)'}</label>
             <input id="goal-have" inputMode="decimal" placeholder="0" value={haveText} onChange={(e) => setHaveText(clean(e.target.value))} />
           </div>
         </div>
       )}
 
-      <label htmlFor="goal-rate">Rentabilidade anual prevista (%){investing ? '' : ', se houver'}</label>
-      <input id="goal-rate" inputMode="decimal" placeholder="0" value={rateText} onChange={(e) => setRateText(clean(e.target.value))} />
+      {!owing && (
+        <>
+          <label htmlFor="goal-rate">Rentabilidade anual prevista (%){investing ? '' : ', se houver'}</label>
+          <input id="goal-rate" inputMode="decimal" placeholder="0" value={rateText} onChange={(e) => setRateText(clean(e.target.value))} />
+        </>
+      )}
 
       {!investing && (
         <div className="goal-slider">
@@ -107,19 +113,8 @@ export default function GoalForm({ today, onSave }: Props) {
         </div>
       )}
 
-      <div className="goal-birds" role="group" aria-label="Escolhe a ave">
-        <span>Escolhe a ave</span>
-        <div>
-          {GOAL_BIRDS.map((b) => (
-            <button key={b} type="button" aria-label={goalBirdNames[b]} aria-pressed={bird === b} onClick={() => setBird(b)}>
-              <img src={goalBirdImages[b]} alt="" />
-            </button>
-          ))}
-        </div>
-      </div>
-
       <div className="goal-result" aria-live="polite">
-        <span>{investing ? 'Por mês' : 'Precisas de guardar por mês'}</span>
+        <span>{investing ? 'Por mês' : owing ? 'Precisas de pagar por mês' : 'Precisas de guardar por mês'}</span>
         <strong>{formatEuros(monthly)}</strong>
         <span className="goal-result-note">
           {investing

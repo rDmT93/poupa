@@ -58,6 +58,7 @@ export default function App() {
   // undefined = loading; null = the user has not started yet
   const [setup, setSetup] = useState<Setup | null | undefined>(undefined)
   const [registering, setRegistering] = useState(false)
+  const [goalCreating, setGoalCreating] = useState(false)
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [birdsOpen, setBirdsOpen] = useState(false)
   const [toast, setToast] = useState<string | null>(null)
@@ -174,12 +175,12 @@ export default function App() {
         ) : tab === 'budgets' ? (
           <Budgets today={today} budgets={budgets} entries={entries} notify={setToast} />
         ) : tab === 'goals' ? (
-          <Goals today={today} goals={goals} deposits={deposits} notify={setToast} />
+          <Goals creating={goalCreating} onCreatingChange={setGoalCreating} today={today} goals={goals} deposits={deposits} notify={setToast} />
         ) : (
           <h1>{tabs.find((t) => t.id === tab)!.label}</h1>
         )}
       </main>
-      <button type="button" className="add-button" aria-label="Registar" onClick={() => setRegistering(true)}>
+      <button type="button" className="add-button" aria-label={tab === 'goals' ? 'Criar objetivo' : 'Registar'} onClick={() => (tab === 'goals' ? setGoalCreating(true) : setRegistering(true))}>
         <svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round">
           <path d="M12 5v14M5 12h14" />
         </svg>

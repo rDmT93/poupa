@@ -1,6 +1,6 @@
 import { monthIndexOf, yearOf } from './dates'
 
-export type GoalBirdId = 'bee-eater' | 'jay' | 'kingfisher' | 'sparrow' | 'owl' | 'eagle'
+export type GoalBirdId = 'bee-eater' | 'jay' | 'kingfisher' | 'sparrow' | 'owl' | 'eagle' | 'cuckoo'
 export type GoalType = 'saving' | 'investment'
 
 export interface Goal {
@@ -18,6 +18,8 @@ export interface Goal {
   /** expected annual return in percent (optional for savings, 0 if none) */
   rate: number
   bird: GoalBirdId
+  /** a saving goal that is a debt being paid off (only set when true) */
+  debt?: true
 }
 
 /**
@@ -40,7 +42,11 @@ export const depositDate = (d: Deposit): string => d.date ?? `${d.month}-01`
 
 export const depositKind = (d: Deposit): DepositKind => d.kind ?? 'monthly'
 
-export const GOAL_BIRDS: GoalBirdId[] = ['bee-eater', 'jay', 'kingfisher', 'sparrow', 'owl', 'eagle']
+export const GOAL_BIRDS: GoalBirdId[] = ['bee-eater', 'jay', 'kingfisher', 'sparrow', 'owl', 'eagle', 'cuckoo']
+
+/** The bird of a goal is fixed by its kind: acorns (jay) for savings, cuckoo for debts, eagle for investments. */
+export const goalBirdFor = (type: GoalType, debt: boolean): GoalBirdId =>
+  type === 'investment' ? 'eagle' : debt ? 'cuckoo' : 'jay'
 export const MAX_GOAL_MONTHS = 720 // 60 years
 
 /** A saving goal can be set up to 5 years ahead; an investment is projected up to 10 years ahead. */

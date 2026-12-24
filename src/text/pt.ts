@@ -132,6 +132,10 @@ export function monthYearAfter(today: string, offset: number): string {
   return `${monthsLong[monthIndex]} de ${year}`
 }
 
+/** The kind of a goal, spelled out. */
+export const goalKindName = (g: { type: string; debt?: true }) =>
+  g.type === 'investment' ? 'Investimento' : g.debt ? 'Dívida' : 'Poupança'
+
 export const goalBirdNames = {
   'bee-eater': 'Abelharuco',
   jay: 'Gaio',
@@ -139,6 +143,7 @@ export const goalBirdNames = {
   sparrow: 'Pardal',
   owl: 'Mocho',
   eagle: 'Águia',
+  cuckoo: 'Cuco',
 } as const
 
 /** "março de 2027", "Objetivo atingido" or "demora mais de 60 anos". */

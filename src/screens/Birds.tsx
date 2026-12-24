@@ -22,6 +22,7 @@ const birds: Bird[] = [
   { image: goalBirdImages.owl, name: 'Mocho', meaning: 'orçamentos', note: 'Vê tudo, mesmo de noite.' },
   { image: goalBirdImages['bee-eater'], name: 'Abelharuco', meaning: 'poupar para um plano', note: 'Chega de África com o bom tempo.' },
   { image: goalBirdImages.jay, name: 'Gaio', meaning: 'fundo de emergência', note: 'Enterra bolotas para o inverno.' },
+  { image: goalBirdImages.cuckoo, name: 'Cuco', meaning: 'dívida', note: 'Vive à custa do ninho dos outros.' },
   { image: goalBirdImages.eagle, name: 'Águia', meaning: 'investimento', note: 'Vê longe e sobe com as correntes.' },
 ].sort((a, b) => a.name.localeCompare(b.name, 'pt'))
 

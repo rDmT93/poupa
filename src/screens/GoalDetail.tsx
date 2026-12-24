@@ -6,7 +6,7 @@ import { daysLeftInMonth, monthOf } from '../calc/dates'
 import { formatEuros, formatEurosShort, parseEuros } from '../calc/money'
 import { goalBirdImages } from '../birds'
 import { addExtraDeposit, makeDeposit, skipMonth, undoEntry } from '../data/goals'
-import { goalBirdNames, reachText } from '../text/pt'
+import { goalBirdNames, goalKindName, reachText } from '../text/pt'
 import './GoalDetail.css'
 
 interface Props {
@@ -50,6 +50,7 @@ export default function GoalDetail({ goal, deposits, today, onEdit, onClose }: P
         <img src={goalBirdImages[goal.bird]} alt={goalBirdNames[goal.bird]} />
         <div>
           <h1>{goal.name}</h1>
+          <p><strong>{goalKindName(goal)}</strong></p>
           <p>
             {investing
               ? `${formatEurosShort(goal.saved)} postos até agora`

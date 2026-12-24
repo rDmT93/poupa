@@ -100,6 +100,14 @@ describe('parseBackup rejects bad files', () => {
     expect(errorOf({ ...good(), payments: [{ ...payments[0], amount: 0 }] })).toBe('payments')
   })
 
+  it('goals: debt flag is kept for savings only', () => {
+    const debt = { ...goals[0], bird: 'cuckoo', debt: true }
+    const parsed = parseBackup(JSON.stringify({ ...good(), goals: [debt] }))
+    expect(parsed.ok && parsed.backup.goals[0].debt).toBe(true)
+    expect(errorOf({ ...good(), goals: [{ ...debt, debt: false }] })).toBe('goals')
+    expect(errorOf({ ...good(), goals: [{ ...debt, type: 'investment', target: 0 }] })).toBe('goals')
+  })
+
   it('bad goals and deposits', () => {
     const withGoal = (g: unknown) => ({ ...good(), goals: [g] })
     const goal = goals[0]

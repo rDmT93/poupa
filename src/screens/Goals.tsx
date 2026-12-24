@@ -4,21 +4,22 @@ import { monthOf } from '../calc/dates'
 import { formatEurosShort } from '../calc/money'
 import { goalBirdImages } from '../birds'
 import { addGoal, deleteGoal, makeDeposit, skipMonth, undoEntry, updateGoal } from '../data/goals'
-import { goalBirdNames, reachText } from '../text/pt'
+import { goalBirdNames, goalKindName, reachText } from '../text/pt'
 import GoalDetail from './GoalDetail'
 import GoalForm from './GoalForm'
 import { EditGoal } from './GoalSheets'
 import './Goals.css'
 
 interface Props {
+  creating: boolean
+  onCreatingChange: (creating: boolean) => void
   today: string
   goals: Goal[]
   deposits: Deposit[]
   notify: (message: string) => void
 }
 
-export default function Goals({ today, goals, deposits, notify }: Props) {
-  const [creating, setCreating] = useState(false)
+export default function Goals({ creating, onCreatingChange: setCreating, today, goals, deposits, notify }: Props) {
   const [editingId, setEditingId] = useState<number | null>(null)
   const [detailId, setDetailId] = useState<number | null>(null)
 
@@ -65,7 +66,7 @@ export default function Goals({ today, goals, deposits, notify }: Props) {
                 </span>
               )}
               <span className="goal-card-line">
-                {formatEurosShort(g.monthly)} por mês
+                <strong>{goalKindName(g)}</strong> · {formatEurosShort(g.monthly)} por mês
                 {!investing && `, ${when === 'Objetivo atingido' || when === 'demora mais de 60 anos' ? when.toLowerCase() : when}`}
                 {g.rate > 0 ? ', se a previsão se confirmar' : ''}
               </span>
@@ -85,7 +86,7 @@ export default function Goals({ today, goals, deposits, notify }: Props) {
               ) : (
                 <>
                   <button type="button" className="goal-pending" onClick={() => void makeDeposit(g.id!, month)}>
-                    Já guardei {formatEurosShort(g.monthly)}
+                    {g.debt ? 'Já paguei' : 'Já guardei'} {formatEurosShort(g.monthly)}
                   </button>
                   <button type="button" className="goal-update" onClick={() => void skipMonth(g.id!, month)}>Ignorar este mês</button>
                 </>
