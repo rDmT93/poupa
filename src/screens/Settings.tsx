@@ -7,6 +7,7 @@ import { readSound, saveSound } from '../data/settings'
 import { getSimulation, setSimulationEnabled, subscribeSimulation } from '../data/simulation'
 import { backupErrors, fullDay } from '../text/pt'
 import Credits from './Credits'
+import Intro from './Intro'
 import './Settings.css'
 
 interface Props {
@@ -48,6 +49,7 @@ export default function Settings({ today, income, onSaveIncome, onRestored, onRe
   const [confirmReset, setConfirmReset] = useState(false)
   const [sound, setSound] = useState(true)
   const [creditsOpen, setCreditsOpen] = useState(false)
+  const [introOpen, setIntroOpen] = useState(false)
   const simulation = useSyncExternalStore(subscribeSimulation, getSimulation)
   const fileInput = useRef<HTMLInputElement>(null)
 
@@ -60,10 +62,10 @@ export default function Settings({ today, income, onSaveIncome, onRestored, onRe
   }, [])
 
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && !creditsOpen && onClose() // Esc closes the credits first
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && !creditsOpen && !introOpen && onClose() // Esc closes the credits first
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [onClose, creditsOpen])
+  }, [onClose, creditsOpen, introOpen])
 
   async function exportBackup() {
     const backup = await createBackup()
@@ -206,6 +208,11 @@ export default function Settings({ today, income, onSaveIncome, onRestored, onRe
       </section>
 
       <section>
+        <h2>Ajuda</h2>
+        <button type="button" className="settings-secondary" onClick={() => setIntroOpen(true)}>Ver a apresentação</button>
+      </section>
+
+      <section>
         <h2>Apagar tudo</h2>
         <p>
           Apaga todos os movimentos, contas fixas, objetivos e orçamentos, e o rendimento, e volta ao início. Só
@@ -228,6 +235,7 @@ export default function Settings({ today, income, onSaveIncome, onRestored, onRe
       </section>
       <p className="settings-credit">Versão {__APP_VERSION__}</p>
       {creditsOpen && <Credits onClose={() => setCreditsOpen(false)} />}
+      {introOpen && <Intro replay onDone={() => setIntroOpen(false)} />}
     </div>
   )
 }

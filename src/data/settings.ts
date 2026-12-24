@@ -33,3 +33,12 @@ export async function readSound(): Promise<boolean> {
 export async function saveSound(on: boolean): Promise<void> {
   await db.settings.put({ key: 'sound', value: on })
 }
+
+/** Whether the introduction was already shown (a device preference, not part of the backup). */
+export async function readIntroSeen(): Promise<boolean> {
+  return (await db.settings.get('introSeen'))?.value === true
+}
+
+export async function saveIntroSeen(): Promise<void> {
+  await db.settings.put({ key: 'introSeen', value: true })
+}

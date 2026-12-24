@@ -12,13 +12,14 @@ import { closeMonth } from './data/closings'
 import { db } from './data/db'
 import { advanceDays, getSimulation, loadSimulation, resetSimulation, subscribeSimulation } from './data/simulation'
 import { addMonthlyIncome, syncMonthlyIncome } from './data/monthlyIncome'
-import { readSetup, saveSetup, type Setup } from './data/settings'
+import { readIntroSeen, readSetup, saveIntroSeen, saveSetup, type Setup } from './data/settings'
 import { transactionsOfMonth } from './data/transactions'
 import { longDate } from './text/pt'
 import Birds from './screens/Birds'
 import Budgets from './screens/Budgets'
 import FixedBills from './screens/FixedBills'
 import Goals from './screens/Goals'
+import Intro from './screens/Intro'
 import MonthEnd from './screens/MonthEnd'
 import Movements from './screens/Movements'
 import Register from './screens/Register'
@@ -65,6 +66,8 @@ export default function App() {
   const [tab, setTab] = useState<TabId>('today')
   // undefined = loading; null = the user has not started yet
   const [setup, setSetup] = useState<Setup | null | undefined>(undefined)
+  // undefined = loading; false = the introduction was never shown on this device
+  const [introSeen, setIntroSeen] = useState<boolean | undefined>(undefined)
   const [registering, setRegistering] = useState(false)
   // the + button on a screen with its own form (goals, budgets, fixed bills) opens that form
   const [adding, setAdding] = useState(false)
@@ -98,6 +101,7 @@ export default function App() {
 
   useEffect(() => {
     readSetup().then(setSetup)
+    readIntroSeen().then(setIntroSeen)
   }, [])
 
   // the monthly income becomes an income entry of every month (also the new one when the day passes midnight)
@@ -114,6 +118,18 @@ export default function App() {
   if (setup === undefined) return null
 
   if (setup === null) {
+    if (introSeen === undefined) return null
+    // only people starting from scratch see the introduction by themselves; it can be opened again in Definições
+    if (!introSeen) {
+      return (
+        <Intro
+          onDone={() => {
+            setIntroSeen(true)
+            void saveIntroSeen()
+          }}
+        />
+      )
+    }
     return (
       <Start
         onStart={async (income, startDate) => {
