@@ -1,0 +1,9 @@
+.movement-search { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
+.movement-search input, .movement-search select { height: 44px; width: 100%; border: 1px solid #96827A; border-radius: 12px; padding: 0 12px; background: var(--card); color: var(--wing); font: 500 16px var(--font-body); }
+.movement-search label { display: flex; flex-direction: column; gap: 4px; font-weight: 500; font-size: 14px; min-width: 0; }
+.movement-search-more { height: 44px; padding: 0 14px; border: 0; border-radius: 12px; background: var(--button-secondary); color: var(--wing); font: 600 14px var(--font-body); cursor: pointer; }
+.movement-search-more[aria-expanded='true'] { box-shadow: inset 0 0 0 2px var(--wing); }
+.movement-search-filters { grid-column: 1 / -1; display: flex; flex-direction: column; gap: 10px; background: var(--card); border-radius: 16px; padding: 14px; }
+.movement-search-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.movement-search-status { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; font-size: 14px; color: var(--text-secondary); }
+.movement-search-status button { min-height: 36px; padding: 0 4px; border: 0; background: none; color: var(--cinnamon); font: 600 14px var(--font-body); text-decoration: underline; cursor: pointer; }

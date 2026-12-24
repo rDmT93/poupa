@@ -7,6 +7,7 @@ import { shiftMonth } from '../calc/monthEnd'
 import { compareCategories, monthTotals } from '../calc/summary'
 import type { Category } from '../data/categories'
 import { db } from '../data/db'
+import CategoryIcon from '../components/CategoryIcon'
 import { monthOfYearMonth } from '../text/pt'
 import './Summary.css'
 
@@ -118,7 +119,7 @@ export default function Summary({ today, startDate, expenseCats, onClose }: Prop
                 {rows.map((r) => (
                   <li key={r.category || 'none'}>
                     <div className="summary-row">
-                      <span>{labelOf(r.category)}</span>
+                      <span className="summary-name"><CategoryIcon id={r.category || undefined} size={20} />{labelOf(r.category)}</span>
                       <strong>{formatEuros(r.total)}</strong>
                     </div>
                     <div className="summary-bar" aria-hidden="true">

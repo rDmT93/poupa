@@ -31,3 +31,5 @@ h1, h2, h3 {
   font-weight: 700;
   margin: 0;
 }
+
+.category-icon { flex: none; vertical-align: middle; }

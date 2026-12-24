@@ -21,3 +21,4 @@
 .summary-bar { height: 8px; border-radius: 4px; background: var(--button-secondary); overflow: hidden; }
 .summary-bar span { display: block; height: 100%; border-radius: 4px; background: var(--crest); }
 .summary-list small { color: var(--text-secondary); font-size: 13px; }
+.summary-name { display: inline-flex; align-items: center; gap: 8px; }

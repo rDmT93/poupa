@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { previewRegistration, type BirdId, type Entry, type MonthBase, type Preview } from '../calc/budget'
 import { pressKey, rawToCents } from '../calc/keypad'
 import { formatEuros } from '../calc/money'
+import CategoryIcon from '../components/CategoryIcon'
 import { incomeCategories, type Category } from '../data/categories'
 import { playBillSound } from '../audio/bill-sound'
 import { playBirdSound } from '../audio/bird-sound'
@@ -141,6 +142,7 @@ export default function Register({ today, base, entries, expenseCats, onClose, o
               aria-pressed={category === c.id}
               onClick={() => setCategories((s) => ({ ...s, [type]: c.id }))}
             >
+              <CategoryIcon id={c.id} size={20} />
               {c.label}
             </button>
           ))}

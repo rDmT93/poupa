@@ -22,3 +22,5 @@
 .budgets-chips button { min-height: 44px; padding: 0 14px; border: 0; border-radius: 12px; background: var(--button-secondary); color: var(--wing); font: 500 14px var(--font-body); cursor: pointer; }
 .budgets-hint { margin: 0; padding: 12px 14px; border-radius: 12px; background: var(--sky); }
 .edit-sheet input[readonly] { background: var(--button-secondary); }
+.budgets-name { display: inline-flex; align-items: center; gap: 8px; }
+.budgets-chips button { display: inline-flex; align-items: center; gap: 6px; }

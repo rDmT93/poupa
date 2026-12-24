@@ -28,3 +28,4 @@
 .register-keys button { height: 48px; border: 0; border-radius: 12px; background: var(--card); color: var(--wing); font: 500 24px var(--font-body); cursor: pointer; }
 .register-save { height: 56px; flex-shrink: 0; border: 0; border-radius: 14px; background: var(--wing); color: #fff; font: 600 17px var(--font-body); cursor: pointer; }
 .register-save:disabled { background: #E9D9CD; color: var(--text-secondary); cursor: default; }
+.register-cats button { display: inline-flex; align-items: center; gap: 8px; }

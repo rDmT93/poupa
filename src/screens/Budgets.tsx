@@ -4,6 +4,7 @@ import { budgetRows, budgetTotals, isBuiltIn, monthProgress, resolveName, type B
 import { dayOfMonth } from '../calc/dates'
 import { formatEuros, formatEurosShort, parseEuros, toInputText } from '../calc/money'
 import { goalBirdImages } from '../birds'
+import CategoryIcon from '../components/CategoryIcon'
 import { expenseCategories } from '../data/categories'
 import { addBudget, updateBudget } from '../data/budgets'
 import './EditTransaction.css'
@@ -59,7 +60,7 @@ export default function Budgets({ adding, onAddingChange, today, budgets, entrie
             onClick={() => setForm({ budget: r.budget })}
           >
             <span className="budgets-row-top">
-              <span>{r.budget.name}</span>
+              <span className="budgets-name"><CategoryIcon id={r.budget.category} size={20} />{r.budget.name}</span>
               <span>{r.over ? `${formatEuros(-r.left)} a mais` : formatEuros(r.left)}</span>
             </span>
             <span className={`budgets-bar${r.fast ? ' is-fast' : ''}`} aria-hidden="true">
@@ -153,7 +154,7 @@ function BudgetSheet({ budget, budgets, entries, onClose, onSave }: SheetProps) 
         {!budget && free.length > 0 && (
           <div className="budgets-chips">
             {free.map((c) => (
-              <button key={c.id} type="button" onClick={() => setName(c.label)}>+ {c.label}</button>
+              <button key={c.id} type="button" onClick={() => setName(c.label)}><CategoryIcon id={c.id} size={18} />{c.label}</button>
             ))}
           </div>
         )}
