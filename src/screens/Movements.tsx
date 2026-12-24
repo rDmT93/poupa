@@ -2,7 +2,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { useEffect, useState } from 'react'
 import type { Bill, Payment } from '../calc/bills'
 import { depositDate, type Deposit, type Goal } from '../calc/goals'
-import { calendarDays, type Entry, type MonthBase } from '../calc/budget'
+import { birdFor, calendarDays, type Entry, type MonthBase } from '../calc/budget'
 import { daysOfMonth, monthOf } from '../calc/dates'
 import { groupByDay } from '../calc/groups'
 import { formatEuros } from '../calc/money'
@@ -76,9 +76,10 @@ export default function Movements({ today, base, entries, startDate, bills, paym
     ].sort(byNewestDay),
   )
 
-  const birds = new Map(
-    calendarDays({ base, entries, today, startDate, days: daysOfMonth(today) }).map((d) => [d.iso, d.bird]),
-  )
+  const monthDays = calendarDays({ base, entries, today, startDate, days: daysOfMonth(today) })
+  // the bird of each day (day headers in "Dia a dia") and the allowance each day had (a bird for every expense)
+  const birds = new Map(monthDays.map((d) => [d.iso, d.bird]))
+  const allowances = new Map(monthDays.map((d) => [d.iso, d.allowance]))
 
   useEffect(() => {
     if (!deleted) return
@@ -97,8 +98,9 @@ export default function Movements({ today, base, entries, startDate, bills, paym
       const name = m.t.note ?? categoryLabel(m.t) ?? 'Sem descrição'
       const type = income ? 'Entrada' : 'Despesa'
       const category = m.t.note ? categoryLabel(m.t) : undefined
-      // same bird as the day in "Dia a dia": it follows what was spent that day against the allowance (none outside this month)
-      const bird = income ? 'hen' : monthOf(m.t.date) === monthOf(today) ? birds.get(m.t.date) : null
+      // the bird follows this expense alone against that day's allowance (none outside this month)
+      const allowance = allowances.get(m.t.date)
+      const bird = income ? 'hen' : monthOf(m.t.date) === monthOf(today) && allowance !== undefined ? birdFor({ type: 'expense', amount: m.amount, dayTotal: m.amount, allowance }) : null
       return (
         <button
           key={`t${m.t.id}`}
