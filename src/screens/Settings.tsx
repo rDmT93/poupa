@@ -141,7 +141,7 @@ export default function Settings({ today, income, onSaveIncome, onRestored, onRe
           <span>Sons da app</span>
           <span className="settings-switch-state">{sound ? 'Ligado' : 'Desligado'}</span>
         </button>
-        <p className="settings-credit">O canto da poupa ao abrir, o bater de bico da cegonha ao criar uma conta fixa e a ave de cada despesa ao guardá-la (pardal, guarda-rios ou pega-rabuda) e a galinha ao guardar uma entrada.</p>
+        <p className="settings-credit">O canto da poupa ao abrir, o bater de bico da cegonha ao criar uma conta fixa a ave de cada despesa ao guardá-la (pardal, guarda-rios ou pega-rabuda), a galinha ao guardar uma entrada, o gaio, o cuco ou a águia ao criar uma poupança, uma dívida ou um investimento e o mocho ao criar um orçamento.</p>
         <button type="button" className="settings-secondary" onClick={() => setCreditsOpen(true)}>Créditos dos sons</button>
       </section>
 

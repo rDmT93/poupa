@@ -59,3 +59,39 @@ License: Creative Commons Attribution-NonCommercial-ShareAlike 4.0
 Changes made: trimmed to 1.65 s of clucking (from a 127 s, 96 kHz stereo recording), downsampled to 48 kHz mono, spectral
 subtraction, band 250 Hz to 9 kHz, a gate that closes between the clucks, short fade in/out, volume normalised, re-encoded
 as mono MP3. Non-commercial use only.
+
+`jay.mp3`: Eurasian Jay (*Garrulus glandarius*), alarm call, recording XC1083938 by Marketa Rusarova,
+Jindřichov (Šumperk District, Olomouc Region), Czech Republic, 2026-02-27.
+Source: https://xeno-canto.org/1083938
+License: Creative Commons Attribution-NonCommercial-ShareAlike 4.0
+(https://creativecommons.org/licenses/by-nc-sa/4.0/).
+
+Changes made: trimmed to 0.85 s (the recording is 13 s), spectral subtraction, band 700 Hz to 7 kHz, a gate that closes between
+the calls, short fade in/out, volume normalised, re-encoded as mono MP3. Non-commercial use only.
+
+`cuckoo.mp3`: Common Cuckoo (*Cuculus canorus*), song, recording XC898348 by Théo Treels,
+near Arles (Bouches-du-Rhône), France, 2024-04-25.
+Source: https://xeno-canto.org/898348
+License: Creative Commons Attribution-NonCommercial-ShareAlike 4.0
+(https://creativecommons.org/licenses/by-nc-sa/4.0/).
+
+Changes made: trimmed to the 0.75 s "cu-cu" (the recording is 8 s), spectral subtraction, band 350 Hz to 1.9 kHz, a gate,
+short fade in/out, volume normalised, re-encoded as mono MP3. Non-commercial use only.
+
+`eagle.mp3`: Booted Eagle (*Hieraaetus pennatus*), call, recording XC1158319 by João Ferreira Tomás,
+near Valdelosa (Tierra de Ledesma, Salamanca), Spain, 2026-04-18.
+Source: https://xeno-canto.org/1158319
+License: Creative Commons Attribution-NonCommercial-ShareAlike 4.0
+(https://creativecommons.org/licenses/by-nc-sa/4.0/).
+
+Changes made: trimmed to a 0.6 s series of calls (the recording is 43 s), spectral subtraction, band 1 kHz to 7 kHz, a gate,
+short fade in/out, volume normalised, re-encoded as mono MP3. Non-commercial use only.
+
+`owl.mp3`: Little Owl (*Athene noctua*), alarm call, recording XC1053541 by Esperanza Poveda,
+near La Cruz (Córdoba, Andalucía), Spain, 2025-05-02.
+Source: https://xeno-canto.org/1053541
+License: Creative Commons Attribution-NonCommercial-ShareAlike 4.0
+(https://creativecommons.org/licenses/by-nc-sa/4.0/).
+
+Changes made: trimmed to two calls, 0.47 s (the recording is 16.6 s), spectral subtraction, band 900 Hz to 6 kHz, a gate that
+closes the echo tail, short fade in/out, volume normalised, re-encoded as mono MP3. Non-commercial use only.

@@ -59,6 +59,42 @@ const sounds = [
     place: 'Frankfurt, Alemanha, 2026',
     license: BY_NC_SA,
   },
+  {
+    title: 'Grito do gaio-comum',
+    when: 'toca ao criar uma poupança',
+    code: 'XC1083938',
+    url: 'https://xeno-canto.org/1083938',
+    author: 'Marketa Rusarova',
+    place: 'Jindřichov (Olomouc), Chéquia, 2026',
+    license: BY_NC_SA,
+  },
+  {
+    title: 'Cantar do cuco-canoro',
+    when: 'toca ao criar uma dívida',
+    code: 'XC898348',
+    url: 'https://xeno-canto.org/898348',
+    author: 'Théo Treels',
+    place: 'Arles, França, 2024',
+    license: BY_NC_SA,
+  },
+  {
+    title: 'Chamada da águia-calçada',
+    when: 'toca ao criar um investimento',
+    code: 'XC1158319',
+    url: 'https://xeno-canto.org/1158319',
+    author: 'João Ferreira Tomás',
+    place: 'Valdelosa (Salamanca), Espanha, 2026',
+    license: BY_NC_SA,
+  },
+  {
+    title: 'Chamada do mocho-galego',
+    when: 'toca ao criar um orçamento',
+    code: 'XC1053541',
+    url: 'https://xeno-canto.org/1053541',
+    author: 'Esperanza Poveda',
+    place: 'La Cruz (Córdoba), Espanha, 2025',
+    license: BY_NC_SA,
+  },
 ]
 
 export default function Credits({ onClose }: { onClose: () => void }) {

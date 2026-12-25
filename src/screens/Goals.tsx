@@ -3,6 +3,7 @@ import { doneTotal, filledBirds, goalsReserve, isDoneIn, isSkippedIn, type Depos
 import { monthOf } from '../calc/dates'
 import { formatEurosShort } from '../calc/money'
 import { goalBirdImages } from '../birds'
+import { playGoalSound } from '../audio/goal-sound'
 import { addGoal, deleteGoal, makeDeposit, skipMonth, undoEntry, updateGoal } from '../data/goals'
 import { goalBirdNames, goalKindName, reachText } from '../text/pt'
 import GoalDetail from './GoalDetail'
@@ -107,6 +108,7 @@ export default function Goals({ creating, onCreatingChange: setCreating, today, 
           <GoalForm
             today={today}
             onSave={async (goal) => {
+              void playGoalSound(goal.bird)
               await addGoal(goal)
               setCreating(false)
               notify('Objetivo criado')

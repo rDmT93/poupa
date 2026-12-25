@@ -6,6 +6,7 @@ import { formatEuros, formatEurosShort, parseEuros, toInputText } from '../calc/
 import { goalBirdImages } from '../birds'
 import CategoryIcon from '../components/CategoryIcon'
 import { expenseCategories } from '../data/categories'
+import { playBudgetSound } from '../audio/goal-sound'
 import { addBudget, updateBudget } from '../data/budgets'
 import './EditTransaction.css'
 import './Budgets.css'
@@ -92,6 +93,7 @@ export default function Budgets({ adding, onAddingChange, today, budgets, entrie
             } else if ((await addBudget(name, value)) === 'exists') {
               return false
             }
+            if (!form.budget) void playBudgetSound() // the owl, only for a new budget
             setForm(null)
             notify('Orçamento guardado')
             return true
