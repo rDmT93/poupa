@@ -14,3 +14,6 @@
 .birds h3 { font: 600 16px var(--font-body); }
 .birds h3 span { font-weight: 500; color: var(--text-secondary); }
 .birds p { margin: 2px 0 0; color: var(--text-secondary); font-size: 14px; }
+.birds li > div { flex: 1; min-width: 0; }
+.birds-play { flex: none; width: 44px; height: 44px; border: 0; border-radius: 50%; background: var(--button-secondary); color: var(--wing); display: grid; place-items: center; cursor: pointer; }
+.birds-play:active { background: var(--crest); }
